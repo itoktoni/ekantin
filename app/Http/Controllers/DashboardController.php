@@ -216,6 +216,7 @@ class DashboardController extends Controller
         $koreksi = (int) Transaksi::where('transaksi_jenis', 'koreksi')->where('transaksi_status', 'berhasil')->where($scope)->sum('transaksi_total');
 
         $refundTarik = 0;
+        $milik = array_map('intval', $geraiIds);
         $refunds = Transaksi::with(['hasAsal.hasItems'])->where('transaksi_jenis', 'refund')->where('transaksi_status', 'berhasil')->get();
         foreach ($refunds as $refund) {
             $asal = $refund->hasAsal;
@@ -231,11 +232,11 @@ class DashboardController extends Controller
             if ($subPerGerai !== []) {
                 $bagi = \App\Services\Ekantin\SplitDana::bagi($subPerGerai, min($asal->feeTotal(), (int) $asal->transaksi_total));
                 foreach ($bagi as $gid => $bersih) {
-                    if (in_array($gid, $geraiIds, true)) {
+                    if (in_array((int) $gid, $milik, true)) {
                         $refundTarik += max($bersih, 0);
                     }
                 }
-            } elseif ($asal->transaksi_id_gerai && in_array((int) $asal->transaksi_id_gerai, array_map('intval', $geraiIds), true)) {
+            } elseif ($asal->transaksi_id_gerai && in_array((int) $asal->transaksi_id_gerai, $milik, true)) {
                 $refundTarik += (int) $asal->transaksi_bersih;
             }
         }

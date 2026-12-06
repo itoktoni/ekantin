@@ -157,7 +157,7 @@ foreach (['orang_tua','pengguna','vendor'] as $peran) {
 }
 // Laporan terpisah (laporan.transaksi/fee/vendor/penarikan):
 // - kasir hanya boleh penarikan (penukaran uang)
-// - orang_tua/pengguna tidak boleh vendor & penarikan
+// - orang_tua/pengguna tidak boleh vendor, penarikan & fee
 // (cerminan assertLaporanAkses() di LaporanController agar tombol UI ikut hilang).
 foreach (['table', 'save', 'create', 'update', 'delete', 'show', 'transaksi', 'fee', 'vendor'] as $act) {
     $restrict['kasir_sekolah']['laporan.transaksi'][] = $act;
@@ -165,9 +165,10 @@ foreach (['table', 'save', 'create', 'update', 'delete', 'show', 'transaksi', 'f
     $restrict['kasir_sekolah']['laporan.vendor'][] = $act;
 }
 foreach (['orang_tua', 'pengguna'] as $peran) {
-    foreach (['table', 'save', 'create', 'update', 'delete', 'show', 'vendor', 'penarikan'] as $act) {
+    foreach (['table', 'save', 'create', 'update', 'delete', 'show', 'vendor', 'penarikan', 'fee'] as $act) {
         $restrict[$peran]['laporan.vendor'][] = $act;
         $restrict[$peran]['laporan.penarikan'][] = $act;
+        $restrict[$peran]['laporan.fee'][] = $act;
     }
 }
 // Laporan fee disembunyikan untuk vendor (menu + hub + backend via assertLaporanAkses).

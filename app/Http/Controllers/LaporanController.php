@@ -26,14 +26,14 @@ class LaporanController extends Controller
 
     // Batas role per laporan (lapis controller; cermin di config/permision.php):
     // - kasir hanya boleh penarikan (penukaran uang)
-    // - orang_tua/pengguna tidak boleh vendor & penarikan
+    // - orang_tua/pengguna tidak boleh vendor & penarikan & fee
     // - vendor tidak boleh fee (rincian potongan disembunyikan)
     private function assertLaporanAkses(string $laporan): void
     {
         $deny = [
             'kasir_sekolah' => ['transaksi', 'fee', 'vendor'],
-            'orang_tua' => ['vendor', 'penarikan'],
-            'pengguna' => ['vendor', 'penarikan'],
+            'orang_tua' => ['vendor', 'penarikan', 'fee'],
+            'pengguna' => ['vendor', 'penarikan', 'fee'],
             'vendor' => ['fee'],
         ];
         if (in_array($laporan, $deny[auth()->user()?->role] ?? [], true)) {
@@ -188,8 +188,8 @@ class LaporanController extends Controller
         $role = auth()->user()?->role;
         $boleh = fn ($lap) => ! in_array($lap, [
             'kasir_sekolah' => ['transaksi', 'fee', 'vendor'],
-            'orang_tua' => ['vendor', 'penarikan'],
-            'pengguna' => ['vendor', 'penarikan'],
+            'orang_tua' => ['vendor', 'penarikan', 'fee'],
+            'pengguna' => ['vendor', 'penarikan', 'fee'],
             'vendor' => ['fee'],
         ][$role] ?? [], true);
 
@@ -503,6 +503,12 @@ class LaporanController extends Controller
 
     private function eksporVendor(GeneralRequest $request, string $nama)
     {
+        // Vendor: rincian per transaksi (No, Tanggal, Pengguna, Gerai, Jenis,
+        // Nominal, Fee, Saldo Akhir, Status) — kolom Sisa Saldo = saldo gerai
+        // berjalan (bersih beli − withdraw + koreksi − refund).
+        if (auth()->user()?->role === 'vendor') {
+            return $this->eksporVendorTransaksi($request, $nama);
+        }
         // Bangun ulang rekap yang sama dengan getVendor agar CSV = isi layar.
         $sub = $this->getVendor($request);
         $rekap = $sub->getData()['rekap'] ?? [];
@@ -519,6 +525,119 @@ class LaporanController extends Controller
             }
             fclose($out);
         }, $nama, ['Content-Type' => 'text/csv']);
+    }
+
+    private function eksporVendorTransaksi(GeneralRequest $request, string $nama)
+    {
+        $geraiIds = Gerai::where('gerai_id_vendor', auth()->id())->pluck('gerai_id');
+        $scope = function ($q) use ($request, $geraiIds) {
+            if ($request->filled('transaksi_id_gerai')) {
+                $gid = $request->input('transaksi_id_gerai');
+                $q->where(fn ($w) => $w->where('transaksi.transaksi_id_gerai', $gid)
+                    ->orWhereHas('hasItems', fn ($i) => $i->where('item_id_gerai', $gid)));
+            }
+            $q->where(fn ($w) => $w->whereIn('transaksi.transaksi_id_gerai', $geraiIds)
+                ->orWhereHas('hasItems', fn ($i) => $i->whereIn('item_id_gerai', $geraiIds)));
+        };
+        $base = fn () => Transaksi::with(['hasKartu.hasUser', 'hasItems.hasGerai', 'hasGerai', 'hasAsal.hasItems'])
+            ->where('transaksi_status', 'berhasil')->where($scope);
+
+        // Saldo awal periode = neto mutasi sebelum tanggal mulai.
+        $saldo = 0;
+        if ($request->filled('dari')) {
+            $saldo = $this->netoMutasi((clone $base())->whereDate('transaksi.created_at', '<', $request->input('dari')), $geraiIds);
+        }
+        $rows = (clone $base());
+        if ($request->filled('dari')) {
+            $rows->whereDate('transaksi.created_at', '>=', $request->input('dari'));
+        }
+        if ($request->filled('sampai')) {
+            $rows->whereDate('transaksi.created_at', '<=', $request->input('sampai'));
+        }
+        $rows = $rows->orderBy('transaksi.transaksi_id')->get();
+
+        $jalan = [];
+        foreach ($rows as $r) {
+            $saldo += $this->deltaMutasi($r, $geraiIds);
+            $jalan[] = ['trx' => $r, 'saldo' => $saldo];
+        }
+        $jalan = array_reverse($jalan); // terbaru dulu seperti contoh
+
+        return response()->streamDownload(function () use ($jalan) {
+            $out = fopen('php://output', 'w');
+            fputcsv($out, ['no', 'tanggal', 'pengguna', 'gerai', 'jenis', 'nominal', 'fee', 'saldo_akhir', 'status']);
+            $no = 0;
+            foreach ($jalan as $baris) {
+                $no++;
+                $r = $baris['trx'];
+                $gerai = $r->hasItems->map(fn ($i) => $i->hasGerai?->gerai_nama)->filter()->unique()->implode(', ')
+                    ?: ($r->hasGerai?->gerai_nama ?? '-');
+                fputcsv($out, [
+                    $no,
+                    $r->created_at?->format('d/m/Y H:i'),
+                    $r->hasKartu?->hasUser?->name ?? $r->hasKartu?->kartu_barcode ?? '-',
+                    $gerai,
+                    $r->transaksi_jenis,
+                    (int) $r->transaksi_total,
+                    $r->feeTotal() ? (int) $r->feeTotal() : '-',
+                    (int) $baris['saldo'],
+                    $r->transaksi_status,
+                ]);
+            }
+            fclose($out);
+        }, $nama, ['Content-Type' => 'text/csv']);
+    }
+
+    // Neto satu transaksi terhadap saldo gerai (cermin penulis gerai_saldo):
+    // beli +bersih, withdraw −nominal, koreksi +nominal, refund −bersih yang ditarik.
+    private function deltaMutasi(Transaksi $r, $geraiIds): int
+    {
+        return match ($r->transaksi_jenis) {
+            'beli' => (int) $r->transaksi_bersih,
+            'withdraw' => -(int) $r->transaksi_total,
+            'koreksi' => (int) $r->transaksi_total,
+            'refund' => -$this->refundTarikGerai($r, $geraiIds),
+            default => 0,
+        };
+    }
+
+    private function netoMutasi($query, $geraiIds): int
+    {
+        $total = 0;
+        foreach ($query->orderBy('transaksi.transaksi_id')->get() as $r) {
+            $total += $this->deltaMutasi($r, $geraiIds);
+        }
+
+        return $total;
+    }
+
+    // Porsi bersih gerai-gerai vendor yang ditarik kembali saat refund (cermin RefundAction).
+    private function refundTarikGerai(Transaksi $refund, $geraiIds): int
+    {
+        $asal = $refund->hasAsal;
+        if (! $asal) {
+            return 0;
+        }
+        $subPerGerai = [];
+        foreach ($asal->hasItems as $item) {
+            if ($item->item_id_gerai) {
+                $subPerGerai[$item->item_id_gerai] = ($subPerGerai[$item->item_id_gerai] ?? 0) + (int) $item->item_subtotal;
+            }
+        }
+        $tarik = 0;
+        $milik = array_map('intval', is_array($geraiIds) ? $geraiIds : $geraiIds->all());
+        if ($subPerGerai !== []) {
+            $bagi = \App\Services\Ekantin\SplitDana::bagi($subPerGerai, min($asal->feeTotal(), (int) $asal->transaksi_total));
+            foreach ($bagi as $gid => $bersih) {
+                if (in_array((int) $gid, $milik, true)) {
+                    $tarik += max($bersih, 0);
+                }
+            }
+        } elseif ($asal->transaksi_id_gerai && in_array((int) $asal->transaksi_id_gerai, $milik, true)) {
+            $tarik += (int) $asal->transaksi_bersih;
+        }
+
+        return $tarik;
     }
 
     private function eksporPenarikan(GeneralRequest $request, string $nama)

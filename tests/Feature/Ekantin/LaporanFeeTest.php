@@ -176,14 +176,41 @@ test("kasir ditolak di laporan transaksi fee vendor tapi boleh penarikan", funct
     $this->get(route('laporan.ekspor', ['report' => 'transaksi', 'format' => 'csv']))->assertForbidden();
 });
 
-test("orang tua ditolak di laporan vendor dan penarikan", function () {
+test("orang tua ditolak di laporan vendor, penarikan dan fee", function () {
     $ortu = User::create(['name' => 'O', 'email' => 'o@x.id', 'password' => 'secret123', 'role' => 'orang_tua']);
     $ortu->markEmailAsVerified();
     $this->actingAs($ortu);
     $this->get(route('laporan.vendor'))->assertForbidden();
     $this->get(route('laporan.penarikan'))->assertForbidden();
+    $this->get(route('laporan.fee'))->assertForbidden();
+    $this->get(route('laporan.ekspor', ['report' => 'fee', 'format' => 'csv']))->assertForbidden();
+    $this->get(route('laporan.cetak', ['jenis' => 'fee']))->assertForbidden();
     $this->get(route('laporan.transaksi'))->assertOk();
-    $this->get(route('laporan.fee'))->assertOk();
+    $this->get(route('laporan.index'))
+        ->assertOk()
+        ->assertDontSee('Laporan Fee', false)
+        ->assertDontSee('href="'.route('laporan.fee').'"', false);
+});
+
+test("siswa tidak melihat fee di laporan transaksi", function () {
+    $siswa = User::create(['name' => 'Siswa', 'email' => 'siswa@sekolah.id', 'password' => 'secret123', 'role' => 'pengguna']);
+    $siswa->markEmailAsVerified();
+
+    $this->actingAs($siswa)->get(route('laporan.transaksi'))
+        ->assertOk()
+        ->assertDontSee('Fee → Rincian', false)
+        ->assertDontSee('<th>Fee</th>', false);
+    $this->actingAs($siswa)->get(route('laporan.fee'))->assertForbidden();
+    $this->actingAs($siswa)->get(route('laporan.index'))
+        ->assertOk()
+        ->assertDontSee('Laporan Fee', false);
+
+    $admin = User::create(['name' => 'A', 'email' => 'a@x.id', 'password' => 'secret123', 'role' => 'super_admin']);
+    $admin->markEmailAsVerified();
+    $this->actingAs($admin)->get(route('laporan.transaksi'))
+        ->assertOk()
+        ->assertSee('Fee → Rincian', false)
+        ->assertSee('<th>Fee</th>', false);
 });
 
 test("vendor ditolak di laporan fee tapi boleh laporan lain", function () {

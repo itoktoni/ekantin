@@ -37,6 +37,8 @@
         @php
             $isVendorLaporan = in_array(auth()->user()?->role, ['vendor','super_admin','admin']);
             $isVendorSaja = auth()->user()?->role === 'vendor';
+            // Siswa & orang tua tidak boleh melihat fee — kolom + widget disembunyikan.
+            $sembunyiFee = in_array(auth()->user()?->role, ['orang_tua', 'pengguna'], true);
             // Vendor: Total Penjualan = bruto seluruh pembelian;
             // Sisa Saldo (bersih) = bersih pembelian − penarikan neto (withdraw − koreksi).
             $tarikNeto = ($ringkas['tarik_total'] ?? 0) - ($ringkas['koreksi_total'] ?? 0);
@@ -67,7 +69,7 @@
                 <div class="text-lg font-bold">{{ formatAngka($ringkas['fee_kelola'],'Rp') }}</div>
                 <div class="text-xs text-on-surface-variant">dipotong dari pembelian</div>
             </div>
-            @else
+            @elseif(!$sembunyiFee)
             <a href="{{ route('laporan.fee', request()->query()) }}" wire:navigate class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 hover:border-primary transition-colors">
                 <div class="flex items-center gap-2 mb-1"><span class="material-symbols-outlined text-warning text-lg">percent</span><span class="text-[11px] font-semibold uppercase text-on-surface-variant">Fee → Rincian</span></div>
                 <div class="text-lg font-bold">{{ formatAngka($ringkas['fee_kelola'],'Rp') }}</div>
@@ -97,7 +99,9 @@
                 <th>Gerai</th>
                 <th>Jenis</th>
                 <th>Total</th>
+                @if(!$sembunyiFee)
                 <th>Fee</th>
+                @endif
                 <th>Status</th>
             </x-slot:head>
             <x-slot:body>
@@ -112,7 +116,9 @@
                     <td class="text-xs">{{ $row->hasItems->map(fn ($i) => $i->hasGerai?->gerai_nama)->filter()->unique()->implode(', ') ?: ($row->hasGerai?->gerai_nama ?? '-') }}</td>
                     <td><x-badge :type="match($row->transaksi_jenis){'beli'=>'success','topup_web','topup_tunai'=>'info','withdraw'=>'warning','refund'=>'error',default=>'default'}">{{ \App\Enums\Ekantin\TransaksiJenisEnum::getDescription($row->transaksi_jenis) }}</x-badge></td>
                     <td class="font-mono font-semibold">{{ formatAngka((int)$row->transaksi_total,'Rp') }}</td>
+                    @if(!$sembunyiFee)
                     <td class="font-mono text-xs" title="{{ collect($rincianFee)->map(fn($v,$k)=>$k.': '.formatAngka((int)$v,'Rp'))->implode(', ') ?: '-' }}">{{ $row->feeTotal() ? formatAngka($row->feeTotal(),'Rp') : '-' }}</td>
+                    @endif
                     <td><x-badge :type="match($row->transaksi_status){'berhasil'=>'success','menunggu'=>'warning',default=>'error'}">{{ $row->transaksi_status }}</x-badge></td>
                 </tr>
                 @endforeach
@@ -130,7 +136,7 @@
                             <x-badge :type="match($row->transaksi_status){'berhasil'=>'success','menunggu'=>'warning',default=>'error'}">{{ $row->transaksi_status }}</x-badge>
                         </div>
                         <div class="flex items-center justify-between mt-2 pt-2 border-t border-outline-variant/50">
-                            <span class="text-xs"><x-badge :type="match($row->transaksi_jenis){'beli'=>'success','topup_web','topup_tunai'=>'info','withdraw'=>'warning','refund'=>'error',default=>'default'}">{{ \App\Enums\Ekantin\TransaksiJenisEnum::getDescription($row->transaksi_jenis) }}</x-badge> <span class="font-mono text-on-surface-variant">fee {{ $row->feeTotal() ? formatAngka($row->feeTotal(),'Rp') : '-' }}</span></span>
+                            <span class="text-xs"><x-badge :type="match($row->transaksi_jenis){'beli'=>'success','topup_web','topup_tunai'=>'info','withdraw'=>'warning','refund'=>'error',default=>'default'}">{{ \App\Enums\Ekantin\TransaksiJenisEnum::getDescription($row->transaksi_jenis) }}</x-badge>@if(!$sembunyiFee) <span class="font-mono text-on-surface-variant">fee {{ $row->feeTotal() ? formatAngka($row->feeTotal(),'Rp') : '-' }}</span>@endif</span>
                             <span class="font-mono font-bold text-sm">{{ formatAngka((int)$row->transaksi_total,'Rp') }}</span>
                         </div>
                     </div>
