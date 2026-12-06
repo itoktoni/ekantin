@@ -1,5 +1,7 @@
 <?php
 
+use App\Actions\Ekantin\ProcessPurchaseAction;
+use App\Actions\Ekantin\WithdrawAction;
 use App\Models\Transaksi;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -45,4 +47,30 @@ test('dashboard vendor menampilkan kolom jenis dan status dengan warna berbeda',
 
     // pendapatan hari ini = bersih pembelian − penarikan: 5680 − 20000 → Rp0 (max 0)
     expect($html)->toContain('Tarik Rp20.000');
+});
+
+test('rincian mutasi saldo cocok dengan saldo tercatat gerai', function () {
+    [$kartu, $gerai, $produk] = $this->seedEkantinDasar();
+    $beli = ProcessPurchaseAction::run([
+        'kartu_barcode' => $kartu->kartu_barcode,
+        'items' => [['produk_id' => $produk->produk_id, 'qty' => 2]],
+        'idempotency' => 'AUDIT-1',
+    ]);
+    expect($beli['status'])->toBeTrue(); // bersih 19000, fee 1000
+    expect(WithdrawAction::run(['gerai_id' => $gerai->gerai_id, 'nominal' => 5000])['status'])->toBeTrue();
+    // koreksi 2000 (saldo dikembalikan seperti postBatal)
+    $gerai->increment('gerai_saldo', 2000);
+    Transaksi::create([
+        'transaksi_jenis' => 'koreksi', 'transaksi_status' => 'berhasil', 'transaksi_metode' => 'tunai',
+        'transaksi_id_gerai' => $gerai->gerai_id, 'transaksi_total' => 2000, 'transaksi_bersih' => 2000,
+    ]);
+    $vendor = User::where('email', 'vendor@sekolah.id')->firstOrFail();
+    $vendor->markEmailAsVerified();
+
+    // hitung = 19000 − 5000 + 2000 = 16000 = tercatat
+    expect($gerai->fresh()->gerai_saldo)->toBe(16000);
+    $this->actingAs($vendor)->get(route('dashboard'))
+        ->assertOk()
+        ->assertSee('Rincian mutasi', false)
+        ->assertSee('Cocok dengan saldo tercatat.', false);
 });

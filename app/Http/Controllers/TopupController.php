@@ -20,13 +20,15 @@ class TopupController extends Controller
         $this->model = $model::getModel();
     }
 
+    // Cari kartu berdasarkan barcode ATAU NIS (yang tercetak di kartu fisik bisa NIS).
     protected function cariKartu(?string $barcode): ?Kartu
     {
-        if (empty($barcode)) {
+        $kode = trim((string) $barcode);
+        if ($kode === '') {
             return null;
         }
 
-        return Kartu::where('kartu_barcode', $barcode)->first();
+        return Kartu::where('kartu_barcode', $kode)->orWhere('kartu_nis', $kode)->first();
     }
 
     public function getTunai(GeneralRequest $request)

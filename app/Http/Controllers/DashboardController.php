@@ -116,6 +116,9 @@ class DashboardController extends Controller
                 'fee_hari_ini' => $feeGeraiHariIni,
                 'penarikan_hari_ini' => $tarikNetoHariIni,
             ];
+            // Rincian audit Total Pendapatan: hitung ulang mutasi sepanjang waktu
+            // (cermin persis penulis gerai_saldo) vs saldo tercatat di database.
+            $statsGerai['audit_saldo'] = $this->mutasiGerai($geraiIds);
             $recentTransaksi = Transaksi::with(['hasKartu.hasUser', 'hasItems.hasGerai'])->where(function ($q) use ($geraiIds) { $q->whereIn('transaksi_id_gerai', $geraiIds)->orWhereHas('hasItems', fn ($qq) => $qq->whereIn('item_id_gerai', $geraiIds)); })->latest('transaksi_id')->limit(5)->get();
 
             return view('dashboard', [
@@ -198,5 +201,56 @@ class DashboardController extends Controller
             ->with('fees', $fees)
             ->with('feeBulan', $feeBulan)
             ->with('isGerai', false)->with('isOrtu', false)->with('isPengguna', false)->with('isKasir', false);
+    }
+
+    // Hitung ulang mutasi saldo gerai sepanjang waktu — cermin persis semua penulis gerai_saldo:
+    // +bersih beli (ProcessPurchaseAction) − withdraw (WithdrawAction)
+    // +koreksi (postBatal) − tarikan bersih saat refund (RefundAction).
+    // Selisih vs saldo tercatat = edit manual saldo / data lama sebelum aturan ini.
+    private function mutasiGerai(array $geraiIds): array
+    {
+        $scope = fn ($q) => $q->where(fn ($w) => $w->whereIn('transaksi.transaksi_id_gerai', $geraiIds)
+            ->orWhereHas('hasItems', fn ($qq) => $qq->whereIn('item_id_gerai', $geraiIds)));
+        $beliBersih = (int) Transaksi::where('transaksi_jenis', 'beli')->where('transaksi_status', 'berhasil')->where($scope)->sum('transaksi_bersih');
+        $tarik = (int) Transaksi::where('transaksi_jenis', 'withdraw')->where('transaksi_status', 'berhasil')->where($scope)->sum('transaksi_total');
+        $koreksi = (int) Transaksi::where('transaksi_jenis', 'koreksi')->where('transaksi_status', 'berhasil')->where($scope)->sum('transaksi_total');
+
+        $refundTarik = 0;
+        $refunds = Transaksi::with(['hasAsal.hasItems'])->where('transaksi_jenis', 'refund')->where('transaksi_status', 'berhasil')->get();
+        foreach ($refunds as $refund) {
+            $asal = $refund->hasAsal;
+            if (! $asal) {
+                continue;
+            }
+            $subPerGerai = [];
+            foreach ($asal->hasItems as $item) {
+                if ($item->item_id_gerai) {
+                    $subPerGerai[$item->item_id_gerai] = ($subPerGerai[$item->item_id_gerai] ?? 0) + (int) $item->item_subtotal;
+                }
+            }
+            if ($subPerGerai !== []) {
+                $bagi = \App\Services\Ekantin\SplitDana::bagi($subPerGerai, min($asal->feeTotal(), (int) $asal->transaksi_total));
+                foreach ($bagi as $gid => $bersih) {
+                    if (in_array($gid, $geraiIds, true)) {
+                        $refundTarik += max($bersih, 0);
+                    }
+                }
+            } elseif ($asal->transaksi_id_gerai && in_array((int) $asal->transaksi_id_gerai, array_map('intval', $geraiIds), true)) {
+                $refundTarik += (int) $asal->transaksi_bersih;
+            }
+        }
+
+        $tercatat = (int) Gerai::whereIn('gerai_id', $geraiIds)->sum('gerai_saldo');
+        $hitung = $beliBersih - $tarik + $koreksi - $refundTarik;
+
+        return [
+            'beli_bersih' => $beliBersih,
+            'tarik' => $tarik,
+            'koreksi' => $koreksi,
+            'refund_tarik' => $refundTarik,
+            'hitung' => $hitung,
+            'tercatat' => $tercatat,
+            'selisih' => $tercatat - $hitung,
+        ];
     }
 }

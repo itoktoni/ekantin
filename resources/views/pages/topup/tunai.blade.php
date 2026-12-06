@@ -5,7 +5,7 @@
 
     <x-form :model="$model" :action="route('topup.tunai')" :method="'GET'">
         <x-card label="Cari Kartu — Scan atau Pilih Pengguna">
-            <x-select col="9" name="kartu_barcode" label="Pilih Pengguna / Scan Barcode" :options="['' => '-- Ketik atau Scan --'] + ($kartuOptions ?? [])" class="search" :default="$kartu?->kartu_barcode ?? request('kartu_barcode') ?? request('kartu')" />
+            <x-select col="9" name="kartu_barcode" label="Pilih Pengguna / Scan Barcode" :options="['' => '-- Ketik atau Scan --'] + ($kartuOptions ?? [])" class="search" data-create="true" :default="$kartu?->kartu_barcode ?? request('kartu_barcode') ?? request('kartu')" />
             <div class="col-span-3 flex items-end gap-2">
                 <button type="button" onclick="startScanTunai('kartu_barcode')" class="inline-flex items-center gap-1 h-10 px-4 text-xs font-semibold rounded-xl border border-outline-variant bg-surface-container"><span class="material-symbols-outlined text-sm">qr_code_scanner</span> Scan</button>
                 <x-button variant="primary" class="flex-1" type="submit">Cari</x-button>
