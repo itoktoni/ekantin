@@ -82,6 +82,15 @@ function feeTarif(?string $code): string
     return rtrim(rtrim(number_format((float) $fee->value_fee, 2, ',', '.'), '0'), ',').'%';
 }
 
+// Apakah user boleh melihat komponen fee? Orang tua & anak (pengguna) tidak —
+// mereka hanya melihat total belanja. Dipakai di view transaksi (table + detail);
+// angka turunan fee (bersih = total - fee, total dipotong = total + fee) ikut disembunyikan
+// agar fee tidak bisa diturunkan dari selisihnya.
+function bolehLihatFee(): bool
+{
+    return ! in_array(auth()->user()?->role, ['orang_tua', 'pengguna'], true);
+}
+
 /**
  * Format angka: 1.000 (tanpa desimal jika 0), 1,255 / 1,24 (hapus trailing zero).
  * Tanda: titik ribuan, koma desimal.

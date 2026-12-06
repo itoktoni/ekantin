@@ -21,6 +21,7 @@
         <!-- force=true: menimpa env session/OS yang sudah ada — tanpa ini test
              jatuh ke .env produksi (DB ekantin) dan RefreshDatabase menghapus data. -->
         <env name="APP_ENV" value="testing" force="true"/>
+        <env name="APP_URL" value="http://localhost" force="true"/>
         <env name="APP_MAINTENANCE_DRIVER" value="file" force="true"/>
         <env name="BCRYPT_ROUNDS" value="4" force="true"/>
         <env name="BROADCAST_CONNECTION" value="null" force="true"/>

@@ -17,39 +17,139 @@
         </div>
 
         {{-- Tab: Information --}}
-        <div x-show="tab === 'info'" class="p-6">
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                {{-- Profile Information --}}
-                {{-- Avatar Upload --}}
-                <div class="bg-surface-container border border-outline-variant rounded-xl p-5 flex flex-col items-center">
-                    <h3 class="font-headline-md text-headline-md text-on-surface pb-3 mb-4 border-b border-outline-variant w-full flex items-center gap-2">
-                        <span class="material-symbols-outlined text-primary text-xl">photo_camera</span>
-                        Avatar
-                    </h3>
-                    <div class="w-24 h-24 rounded-full bg-surface-container-high border-2 border-outline-variant overflow-hidden mb-4">
-                        <img src="{{ $user->avatar ? asset('storage/' . $user->avatar) : 'https://ui-avatars.com/api/?name=' . urlencode($user->name) . '&size=96&background=3755c3&color=fff' }}"
-                             alt="{{ $user->name }}" class="w-full h-full object-cover">
-                    </div>
-                    <form action="{{ route('profile.update') }}" method="POST" enctype="multipart/form-data" class="text-center">
-                        @csrf
-                        <input type="hidden" name="name" value="{{ old('name', $user->name) }}">
-                        <input type="hidden" name="email" value="{{ old('email', $user->email) }}">
-                        <label class="cursor-pointer bg-primary text-on-primary px-4 py-2 rounded-lg text-sm font-semibold hover:opacity-90 transition-opacity inline-flex items-center gap-2">
-                            <span class="material-symbols-outlined text-lg">upload</span>
-                            Upload Photo
-                            <input type="file" name="avatar" accept="image/jpeg,image/png,image/gif,image/webp" class="hidden" onchange="this.form.submit()">
-                        </label>
-                        <p class="text-xs text-on-surface-variant mt-2">Max 1MB. JPG, PNG, GIF, WebP.</p>
-                        @error('avatar')<p class="text-xs text-error mt-1">{{ $message }}</p>@enderror
-                    </form>
-                </div>
+        <div x-show="tab === 'info'" class="p-4 md:p-6 space-y-6">
+            @php
+                $roleLabel = ucwords(str_replace('_', ' ', $user->role ?? 'user'));
+                $avatarUrl = $user->avatar ? asset('storage/' . $user->avatar) : 'https://ui-avatars.com/api/?name=' . urlencode($user->name) . '&size=192&background=3755c3&color=fff';
+            @endphp
 
-                <x-form :action="route('profile.update')" method="POST">
-                    <div class="bg-surface-container border border-outline-variant rounded-xl p-5 h-full">
+            {{-- Ringkasan profil (read-only) --}}
+            <div class="rounded-2xl overflow-hidden border border-outline-variant">
+                <div class="bg-gradient-to-r from-primary via-primary/90 to-secondary px-5 md:px-7 py-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <p class="inline-flex items-center gap-2 text-sm font-semibold text-white">
+                            <span class="material-symbols-outlined text-lg">badge</span> Profil Saya
+                        </p>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="inline-flex items-center gap-1.5 text-xs font-semibold bg-white/15 text-white backdrop-blur px-3 py-1.5 rounded-full">
+                                <span class="material-symbols-outlined text-sm">verified_user</span> {{ $roleLabel }}
+                            </span>
+                            @if ($user && $user->hasVerifiedEmail())
+                            <span class="inline-flex items-center gap-1.5 text-xs font-semibold bg-white/15 text-white backdrop-blur px-3 py-1.5 rounded-full">
+                                <span class="material-symbols-outlined text-sm">mark_email_read</span> Terverifikasi
+                            </span>
+                            @else
+                            <span class="inline-flex items-center gap-1.5 text-xs font-semibold bg-amber-400/90 text-amber-950 px-3 py-1.5 rounded-full">
+                                <span class="material-symbols-outlined text-sm">mark_email_unread</span> Belum verifikasi
+                            </span>
+                            @endif
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-surface-container px-5 md:px-7 pb-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center gap-4 -mt-0 pt-4 mb-4">
+                        <img src="{{ $avatarUrl }}" alt="{{ $user->name }}"
+                             class="w-20 h-20 rounded-2xl object-cover ring-4 ring-surface-container bg-surface-container-high shrink-0">
+                        <div class="min-w-0 sm:pb-1">
+                            <h2 class="text-xl font-bold text-on-surface truncate">{{ $user->name }}</h2>
+                            <p class="text-sm text-on-surface-variant truncate">{{ $user->email }}</p>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                        <div class="rounded-xl bg-surface-container-lowest border border-outline-variant px-4 py-3">
+                            <p class="text-[11px] uppercase tracking-wide text-on-surface-variant mb-0.5">Peran</p>
+                            <p class="text-sm font-semibold text-on-surface">{{ $roleLabel }}</p>
+                        </div>
+                        <div class="rounded-xl bg-surface-container-lowest border border-outline-variant px-4 py-3">
+                            <p class="text-[11px] uppercase tracking-wide text-on-surface-variant mb-0.5">Email</p>
+                            <p class="text-sm font-semibold text-on-surface truncate">{{ $user->email }}</p>
+                        </div>
+                        <div class="rounded-xl bg-surface-container-lowest border border-outline-variant px-4 py-3">
+                            <p class="text-[11px] uppercase tracking-wide text-on-surface-variant mb-0.5">Bergabung</p>
+                            <p class="text-sm font-semibold text-on-surface">{{ $user->created_at?->format('d M Y') ?? '-' }}</p>
+                        </div>
+                        @if (($user->role ?? null) === 'vendor')
+                        <div class="rounded-xl bg-surface-container-lowest border border-outline-variant px-4 py-3">
+                            <p class="text-[11px] uppercase tracking-wide text-on-surface-variant mb-0.5">Gerai Saya</p>
+                            <p class="text-sm font-semibold text-on-surface">{{ ($geraiList ?? collect())->count() }} gerai</p>
+                        </div>
+                        @else
+                        <div class="rounded-xl bg-surface-container-lowest border border-outline-variant px-4 py-3">
+                            <p class="text-[11px] uppercase tracking-wide text-on-surface-variant mb-0.5">Status Akun</p>
+                            <p class="text-sm font-semibold text-on-surface">{{ $user && $user->hasVerifiedEmail() ? 'Aktif' : 'Menunggu verifikasi' }}</p>
+                        </div>
+                        @endif
+                    </div>
+                </div>
+            </div>
+
+            {{-- Informasi Gerai (khusus vendor, read-only — menu Gerai disembunyikan untuk role ini) --}}
+            @if (($user->role ?? null) === 'vendor')
+            <div class="bg-surface-container border border-outline-variant rounded-2xl p-5">
+                <h3 class="font-headline-md text-headline-md text-on-surface pb-3 mb-4 border-b border-outline-variant flex items-center gap-2">
+                    <span class="material-symbols-outlined text-primary text-xl">store</span>
+                    Informasi Gerai Saya
+                </h3>
+                @if (($geraiList ?? collect())->isNotEmpty())
+                <div class="grid grid-cols-1 gap-4">
+                    @foreach ($geraiList as $gerai)
+                    <div class="border border-outline-variant rounded-xl p-4 bg-surface-container-lowest">
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <p class="font-semibold text-on-surface truncate">{{ $gerai->gerai_nama }}</p>
+                            <span class="text-xs font-semibold px-2.5 py-1 rounded-full shrink-0 {{ $gerai->gerai_status === 'buka' ? 'bg-primary/10 text-primary' : 'bg-error/10 text-error' }}">{{ ucfirst($gerai->gerai_status) }}</span>
+                        </div>
+                        <dl class="space-y-2 text-sm">
+                            <div class="flex items-center justify-between gap-2">
+                                <dt class="text-on-surface-variant">Bank</dt>
+                                <dd class="font-medium text-on-surface">{{ $gerai->gerai_bank ?? '-' }}</dd>
+                            </div>
+                            <div class="flex items-center justify-between gap-2">
+                                <dt class="text-on-surface-variant">No. Rekening</dt>
+                                <dd class="font-mono font-semibold text-on-surface">{{ $gerai->gerai_no_rekening ?? '-' }}</dd>
+                            </div>
+                            <div class="flex items-center justify-between gap-2">
+                                <dt class="text-on-surface-variant">Atas Nama</dt>
+                                <dd class="font-medium text-on-surface">{{ $gerai->gerai_nama_rekening ?? '-' }}</dd>
+                            </div>
+                            <div class="flex items-center justify-between gap-2">
+                                <dt class="text-on-surface-variant">Saldo Gerai</dt>
+                                <dd class="font-mono font-bold text-primary">{{ formatAngka((int) $gerai->gerai_saldo, 'Rp') }}</dd>
+                            </div>
+                            <div class="flex items-center justify-between gap-2">
+                                <dt class="text-on-surface-variant">Jumlah Produk</dt>
+                                <dd class="font-medium text-on-surface">{{ $gerai->has_produks_count ?? $gerai->hasProduks()->count() }}</dd>
+                            </div>
+                        </dl>
+                        <p class="text-xs text-on-surface-variant mt-3 pt-2 border-t border-outline-variant/60">Perubahan data gerai & rekening hubungi admin.</p>
+                    </div>
+                    @endforeach
+                </div>
+                @else
+                <p class="text-sm text-on-surface-variant">Belum ada gerai yang terdaftar atas akun ini. Hubungi admin untuk pendaftaran gerai.</p>
+                @endif
+            </div>
+            @endif
+
+            {{-- Form-form (isian di bawah ringkasan) --}}
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <x-form :action="route('profile.update')" method="POST" enctype="multipart/form-data">
+                    <div class="bg-surface-container border border-outline-variant rounded-2xl p-5 h-full">
                         <h3 class="font-headline-md text-headline-md text-on-surface pb-3 mb-4 border-b border-outline-variant flex items-center gap-2">
-                            <span class="material-symbols-outlined text-primary text-xl">person</span>
-                            Profile Information
+                            <span class="material-symbols-outlined text-primary text-xl">edit</span>
+                            Ubah Profil
                         </h3>
+                        <div class="flex items-center gap-4 mb-4">
+                            <img src="{{ $avatarUrl }}" alt="{{ $user->name }}" class="w-14 h-14 rounded-full object-cover border border-outline-variant bg-surface-container-high">
+                            <div>
+                                <label class="cursor-pointer text-sm font-semibold text-primary hover:underline inline-flex items-center gap-1.5">
+                                    <span class="material-symbols-outlined text-base">upload</span>
+                                    Ganti foto
+                                    <input type="file" name="avatar" accept="image/jpeg,image/png,image/gif,image/webp" class="hidden" onchange="this.form.submit()">
+                                </label>
+                                <p class="text-xs text-on-surface-variant mt-0.5">Max 1MB. JPG, PNG, GIF, WebP.</p>
+                                @error('avatar')<p class="text-xs text-error mt-1">{{ $message }}</p>@enderror
+                            </div>
+                        </div>
                         @bind($user ?? null)
                             <div class="space-y-4">
                                 <x-input col="12" name="name" label="Full Name" />
@@ -65,7 +165,7 @@
                 {{-- Change Password --}}
                 <form action="{{ route('profile.password') }}" method="POST">
                     @csrf
-                    <div class="bg-surface-container border border-outline-variant rounded-xl p-5 h-full">
+                    <div class="bg-surface-container border border-outline-variant rounded-2xl p-5 h-full">
                         <h3 class="font-headline-md text-headline-md text-on-surface pb-3 mb-4 border-b border-outline-variant flex items-center gap-2">
                             <span class="material-symbols-outlined text-primary text-xl">lock</span>
                             Change Password
@@ -84,7 +184,7 @@
 
             {{-- Email Verification --}}
             @if ($user && !$user->hasVerifiedEmail())
-            <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 mt-6">
+            <div class="bg-amber-50 border border-amber-200 rounded-xl p-4">
                 <div class="flex items-center gap-3">
                     <span class="material-symbols-outlined text-amber-600 text-xl">warning</span>
                     <div class="flex-1">

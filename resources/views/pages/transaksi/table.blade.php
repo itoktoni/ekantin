@@ -20,6 +20,8 @@
             $currentSort = request('sort.0', '');
             $sortField = str_replace(':desc','',str_replace(':asc','',$currentSort));
             $sortDir = str_contains($currentSort, ':desc') ? 'desc' : 'asc';
+            // Fee & bersih (turunan fee) hanya untuk admin/kasir/vendor — orang tua & anak disembunyikan.
+            $bolehLihatFee = bolehLihatFee();
         @endphp
 
         <x-table>
@@ -31,8 +33,10 @@
                 <x-table-sort field="transaksi_jenis" label="Jenis" :sortField="$sortField" :sortDir="$sortDir" />
                 <x-table-sort field="transaksi_status" label="Status" :sortField="$sortField" :sortDir="$sortDir" />
                 <x-table-sort field="transaksi_total" label="Total" :sortField="$sortField" :sortDir="$sortDir" />
+                @if($bolehLihatFee)
                 <th>Fee</th>
                 <th>Bersih</th>
+                @endif
                 <x-table-sort field="created_at" label="Tanggal" :sortField="$sortField" :sortDir="$sortDir" />
             </x-slot:head>
 
@@ -68,8 +72,10 @@
                     <td><x-badge type="info">{{ $table->transaksi_jenis }}</x-badge></td>
                     <td><x-badge :type="match($table->transaksi_status){'berhasil'=>'success','menunggu'=>'warning','gagal','dibatalkan'=>'error',default=>'default'}">{{ $table->transaksi_status }}</x-badge></td>
                     <td class="font-mono font-semibold">{{ formatAngka((int) $table->transaksi_total, 'Rp') }}</td>
+                    @if($bolehLihatFee)
                     <td class="font-mono text-on-surface-variant">{{ $feeTotal > 0 ? formatAngka($feeTotal, 'Rp') : '-' }}</td>
                     <td class="font-mono">{{ formatAngka((int) $table->transaksi_bersih, 'Rp') }}</td>
+                    @endif
                     <td class="font-mono text-xs">{{ formatDate($table->created_at, true) }}</td>
                 </tr>
                 @endforeach
@@ -85,7 +91,7 @@
                     @endphp
                     <div class="border border-outline-variant rounded-xl p-4 bg-surface-container-lowest shadow-sm hover:border-primary/40 cursor-pointer" data-id="{{ $table->field_primary }}" onclick="window.location='{{ moduleRoute('getUpdate', ['id' => $table->field_primary]) }}'">
                         <p class="text-sm font-bold text-on-surface truncate mb-1">{{ $namaPenggunaM }} <span class="font-mono font-normal text-xs text-primary">{{ $table->transaksi_kode ?? '#'.$table->field_primary }}</span></p>
-                        <p class="text-xs font-mono text-on-surface-variant truncate mb-3">{{ $table->transaksi_jenis }} • {{ formatAngka((int) $table->transaksi_total, 'Rp') }} @if($feeTotalM>0) <span class="text-error">-{{ formatAngka($feeTotalM, 'Rp') }} fee</span> @endif</p>
+                        <p class="text-xs font-mono text-on-surface-variant truncate mb-3">{{ $table->transaksi_jenis }} • {{ formatAngka((int) $table->transaksi_total, 'Rp') }} @if($bolehLihatFee && $feeTotalM>0) <span class="text-error">-{{ formatAngka($feeTotalM, 'Rp') }} fee</span> @endif</p>
                         <div class="grid grid-cols-2 gap-3 mb-3">
                             <div>
                                 <p class="text-[10px] text-on-surface-variant uppercase tracking-wide mb-0.5">Status</p>
@@ -99,10 +105,12 @@
                                 <p class="text-[10px] text-on-surface-variant uppercase tracking-wide mb-0.5">Total</p>
                                 <p class="text-xs font-mono font-semibold text-on-surface">{{ formatAngka((int) $table->transaksi_total, 'Rp') }}</p>
                             </div>
+                            @if($bolehLihatFee)
                             <div>
                                 <p class="text-[10px] text-on-surface-variant uppercase tracking-wide mb-0.5">Bersih</p>
                                 <p class="text-xs font-mono text-on-surface">{{ formatAngka((int) $table->transaksi_bersih, 'Rp') }}</p>
                             </div>
+                            @endif
                         </div>
                         <div class="flex items-center justify-between pt-2 border-t border-outline-variant/50">
                             <span class="text-[9px] font-mono text-on-surface-variant bg-surface-container px-2 py-0.5 rounded">{{ $table->field_primary }} • {{ $table->hasKartu?->kartu_barcode ?? '-' }}</span>

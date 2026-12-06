@@ -86,3 +86,53 @@ test('detail transaksi hanya bisa dibuka vendor pemilik gerai', function () {
     expect($this->actingAs($vendorPemilik)->get(route('transaksi.getUpdate', ['id' => $trx->transaksi_id]))->status())->toBe(200);
     expect($this->actingAs($vendorLain)->get(route('transaksi.getUpdate', ['id' => $trx->transaksi_id]))->status())->toBe(404);
 });
+
+test('orang tua dan anak tidak melihat fee di tabel maupun detail transaksi', function () {
+    [$kartu, $gerai, $produk] = $this->seedEkantinDasar();
+    $admin = User::create(['name' => 'Admin', 'email' => 'admin@sekolah.id', 'password' => 'secret123', 'role' => 'super_admin']);
+    $ortu = User::create(['name' => 'Orang Tua Tes', 'email' => 'ortu@sekolah.id', 'password' => 'secret123', 'role' => 'orang_tua']);
+    $kartu->update(['kartu_id_orangtua' => $ortu->id]);
+    $anak = User::where('email', 'pengguna@sekolah.id')->firstOrFail();
+
+    $trx = ProcessPurchaseAction::run([
+        'kartu_barcode' => $kartu->kartu_barcode,
+        'items' => [['produk_id' => $produk->produk_id, 'qty' => 2]],
+        'idempotency' => 'FEE-1',
+        'id_kasir' => $admin->id,
+    ])['data'];
+
+    foreach ([$ortu, $anak] as $user) {
+        $this->actingAs($user)
+            ->get(route('transaksi.getTable'))
+            ->assertOk()
+            ->assertSee('Rp20.000')
+            ->assertDontSee('<th>Fee</th>', false)
+            ->assertDontSee('<th>Bersih</th>', false)
+            ->assertDontSee('fee</span>', false);
+
+        $this->actingAs($user)
+            ->get(route('transaksi.getUpdate', ['id' => $trx->transaksi_id]))
+            ->assertOk()
+            ->assertSee('Total belanja')
+            ->assertSee('Saldo kartu setelah transaksi')
+            ->assertDontSee('Fee Sistem', false)
+            ->assertDontSee('Total fee', false)
+            ->assertDontSee('(5%)', false)
+            ->assertDontSee('Total dipotong dari saldo kartu', false)
+            ->assertDontSee('Diteruskan ke gerai (bersih)', false)
+            ->assertDontSee('Pembagian Dana ke Gerai', false);
+    }
+
+    // admin tetap melihat komponen fee
+    $this->actingAs($admin)
+        ->get(route('transaksi.getTable'))
+        ->assertOk()
+        ->assertSee('<th>Fee</th>', false)
+        ->assertSee('<th>Bersih</th>', false);
+
+    $this->actingAs($admin)
+        ->get(route('transaksi.getUpdate', ['id' => $trx->transaksi_id]))
+        ->assertOk()
+        ->assertSee('Fee Sistem')
+        ->assertSee('Pembagian Dana ke Gerai');
+});

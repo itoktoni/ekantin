@@ -10,8 +10,8 @@
         $roleTmp = auth()->user()?->role;
         if (in_array($roleTmp, ['kasir_sekolah','vendor','orang_tua','pengguna']) && !empty($section['label'])) {
             $allowedTmp = match($roleTmp){
-                // vendor boleh POS (jual produk gerai sendiri) + kelola gerai/produk/transaksi/penarikan/pembagian/laporan
-                'vendor' => ['dashboard','kasir.','gerai.getPesanan','gerai.','produk.','transaksi.','penarikan.','pembagian.','laporan.'],
+                // vendor boleh POS (jual produk gerai sendiri) + pesanan/produk/transaksi/penarikan/pembagian/laporan — menu Gerai disembunyikan (info gerai tampil di profile)
+                'vendor' => ['dashboard','kasir.','gerai.getPesanan','produk.','transaksi.','penarikan.','pembagian.','laporan.'],
                 'orang_tua' => ['dashboard','kartu.getAnak','transaksi.','laporan.','topup.web'],
                 'pengguna' => ['dashboard','kartu.getTable','transaksi.','laporan.','topup.web'],
                 // kasir_sekolah: top up kartu + penarikan (penukaran) + pembagian harian
@@ -46,8 +46,8 @@
                 }
                 if (! $isAllowed) { continue; }
             } elseif ($role === 'vendor') {
-                // vendor boleh POS (produk gerai sendiri) + pesanan + kelola gerai/produk
-                $allowedVendor = ['dashboard','kasir.','gerai.getPesanan','gerai.','produk.','transaksi.','penarikan.','pembagian.','laporan.'];
+                // vendor boleh POS (produk gerai sendiri) + pesanan + produk — menu Gerai disembunyikan
+                $allowedVendor = ['dashboard','kasir.','gerai.getPesanan','produk.','transaksi.','penarikan.','pembagian.','laporan.'];
                 $isAllowedV = false;
                 foreach ($allowedVendor as $pref) {
                     if ($routeName === $pref || str_starts_with($routeName, $pref)) { $isAllowedV = true; break; }

@@ -9,6 +9,8 @@
         default => 'default',
     };
     $totalDipotong = (int) $model->transaksi_total + (int) $feeTotal;
+    // Fee (dan turunannya: bersih, total dipotong) hanya untuk admin/kasir/vendor — orang tua & anak disembunyikan.
+    $bolehLihatFee = bolehLihatFee();
     $geraiUtama = $model->hasItems->map(fn ($i) => $i->hasGerai?->gerai_nama)->filter()->unique()->implode(', ')
         ?: ($model->hasGerai?->gerai_nama ?? '-');
 @endphp
@@ -34,7 +36,11 @@
         <x-card label="Pembatalan" icon="undo">
             <div class="col-span-12 flex flex-wrap items-center gap-2 text-sm">
                 <x-badge type="warning">Sudah dibatalkan</x-badge>
+                @if($bolehLihatFee)
                 <span class="text-on-surface-variant">Dana {{ $uang((int) $model->transaksi_total + (int) $feeTotal) }} kembali ke kartu.</span>
+                @else
+                <span class="text-on-surface-variant">Dana telah kembali ke saldo kartu.</span>
+                @endif
                 <a href="{{ moduleRoute('getUpdate', ['id' => $model->hasRefund->transaksi_id]) }}" wire:navigate class="font-semibold text-primary hover:underline">Lihat refund #{{ $model->hasRefund->transaksi_id }}</a>
             </div>
         </x-card>
@@ -189,6 +195,7 @@
         </x-card>
         @endif
 
+        @if($bolehLihatFee)
         <x-card label="Pembayaran & Fee" icon="payments">
             @if ($model->transaksi_jenis === 'beli')
             <div class="col-span-12 lg:col-span-6 space-y-2">
@@ -328,8 +335,25 @@
             </div>
             @endif
         </x-card>
+        @else
+        {{-- Orang tua & anak: hanya nominal transaksi + saldo — tanpa komponen fee & turunannya --}}
+        <x-card label="Pembayaran" icon="payments">
+            <div class="col-span-12 lg:col-span-6 space-y-2">
+                <div class="flex items-center justify-between text-sm">
+                    <span class="text-on-surface-variant">{{ $model->transaksi_jenis === 'beli' ? 'Total belanja' : 'Nominal' }}</span>
+                    <span class="font-semibold text-on-surface">{{ $uang($model->transaksi_total) }}</span>
+                </div>
+            </div>
+            <div class="col-span-12 lg:col-span-6 space-y-2 rounded-xl bg-surface-container px-4 py-4">
+                <div class="flex items-center justify-between text-sm">
+                    <span class="text-on-surface-variant">Saldo kartu setelah transaksi</span>
+                    <span class="font-data-mono font-bold text-primary">{{ $model->transaksi_saldo_akhir === null ? '-' : $uang($model->transaksi_saldo_akhir) }}</span>
+                </div>
+            </div>
+        </x-card>
+        @endif
 
-        @if (! empty($pembagian))
+        @if ($bolehLihatFee && ! empty($pembagian))
         <x-card label="Pembagian Dana ke Gerai" icon="store">
             <div class="col-span-12">
                 <x-table>

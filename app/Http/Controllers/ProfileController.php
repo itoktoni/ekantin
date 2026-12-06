@@ -24,9 +24,19 @@ class ProfileController extends Controller
             ->where('id', '!=', $sessionId)
             ->get();
 
+        // Vendor: tampilkan info gerai miliknya (read-only) — menu Gerai disembunyikan untuk role ini.
+        $geraiList = collect();
+        if ($user->role === 'vendor') {
+            $geraiList = \App\Models\Gerai::where('gerai_id_vendor', $user->id)
+                ->withCount('hasProduks')
+                ->orderBy('gerai_nama')
+                ->get();
+        }
+
         return view('pages.settings.profile', [
             'user' => $user,
             'otherSessions' => $otherSessions,
+            'geraiList' => $geraiList,
         ]);
     }
 
