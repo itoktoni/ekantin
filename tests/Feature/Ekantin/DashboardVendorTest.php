@@ -69,8 +69,8 @@ test('rincian mutasi saldo cocok dengan saldo tercatat gerai', function () {
 
     // hitung = 19000 − 5000 + 2000 = 16000 = tercatat
     expect($gerai->fresh()->gerai_saldo)->toBe(16000);
-    $this->actingAs($vendor)->get(route('dashboard'))
-        ->assertOk()
-        ->assertSee('Rincian mutasi', false)
-        ->assertSee('Cocok dengan saldo tercatat.', false);
+    $html = $this->actingAs($vendor)->get(route('dashboard'))->assertOk()->getContent();
+    expect($html)->toContain('Total Pendapatan')
+        ->and($html)->toContain('Rincian mutasi')
+        ->and($html)->toContain('Rp16.000');
 });

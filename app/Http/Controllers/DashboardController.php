@@ -116,8 +116,8 @@ class DashboardController extends Controller
                 'fee_hari_ini' => $feeGeraiHariIni,
                 'penarikan_hari_ini' => $tarikNetoHariIni,
             ];
-            // Rincian audit Total Pendapatan: hitung ulang mutasi sepanjang waktu
-            // (cermin persis penulis gerai_saldo) vs saldo tercatat di database.
+            // Saldo tampil = hasil hitungan mutasi (penjualan − penarikan),
+            // bukan gerai_saldo tersimpan — anti bingung dengan saldo awal manual.
             $statsGerai['audit_saldo'] = $this->mutasiGerai($geraiIds);
             $recentTransaksi = Transaksi::with(['hasKartu.hasUser', 'hasItems.hasGerai'])->where(function ($q) use ($geraiIds) { $q->whereIn('transaksi_id_gerai', $geraiIds)->orWhereHas('hasItems', fn ($qq) => $qq->whereIn('item_id_gerai', $geraiIds)); })->latest('transaksi_id')->limit(5)->get();
 

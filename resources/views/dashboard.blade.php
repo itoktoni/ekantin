@@ -17,10 +17,10 @@
             </div>
             <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4">
                 <div class="flex items-center gap-2 mb-1"><span class="material-symbols-outlined text-success text-lg">account_balance_wallet</span><span class="text-[11px] font-semibold uppercase text-on-surface-variant">Total Pendapatan</span></div>
-                <div class="text-lg font-bold text-success">{{ formatAngka($statsGerai['saldo_total'],'Rp') }}</div>
-                <div class="text-xs text-on-surface-variant">{{ $statsGerai['produk_tersedia'] }} produk tersedia</div>
-                @if(!empty($statsGerai['audit_saldo']))
-                @php $audit = $statsGerai['audit_saldo']; @endphp
+                @php $audit = $statsGerai['audit_saldo'] ?? null; @endphp
+                <div class="text-lg font-bold text-success">{{ formatAngka((int)($audit['hitung'] ?? 0),'Rp') }}</div>
+                <div class="text-xs text-on-surface-variant">penjualan − penarikan (semua waktu)</div>
+                @if(!empty($audit))
                 <details class="mt-2 text-xs">
                     <summary class="cursor-pointer text-primary font-semibold">Rincian mutasi</summary>
                     <div class="mt-1 space-y-0.5 font-mono text-on-surface-variant">
@@ -28,14 +28,6 @@
                         <div class="flex justify-between"><span>− Penarikan</span><span>{{ formatAngka($audit['tarik'],'Rp') }}</span></div>
                         <div class="flex justify-between"><span>+ Koreksi</span><span>{{ formatAngka($audit['koreksi'],'Rp') }}</span></div>
                         <div class="flex justify-between"><span>− Refund</span><span>{{ formatAngka($audit['refund_tarik'],'Rp') }}</span></div>
-                        <div class="flex justify-between font-bold text-on-surface border-t border-outline-variant pt-0.5"><span>= Hitung ulang</span><span>{{ formatAngka($audit['hitung'],'Rp') }}</span></div>
-                        @if($audit['beli_bersih'] == 0 && $audit['tarik'] == 0 && $audit['koreksi'] == 0 && $audit['refund_tarik'] == 0)
-                        <p class="font-sans text-on-surface-variant">Belum ada transaksi untuk gerai ini — saldo di atas adalah saldo awal yang diinput langsung ke database (bukan dari pembelian).</p>
-                        @elseif($audit['selisih'] !== 0)
-                        <p class="text-error font-sans font-semibold">Selisih {{ formatAngka($audit['selisih'],'Rp') }} vs tercatat — kemungkinan edit manual saldo/riwayat lama.</p>
-                        @else
-                        <p class="text-success font-sans">Cocok dengan saldo tercatat.</p>
-                        @endif
                     </div>
                 </details>
                 @endif
@@ -102,7 +94,7 @@
                 @foreach($gerais as $g)
                 <div class="border border-outline-variant rounded-xl p-4 bg-surface-container">
                     <div class="font-bold">{{ $g->gerai_nama }}</div>
-                    <div class="text-xs text-on-surface-variant">{{ $g->gerai_status }} • Saldo {{ formatAngka((int)$g->gerai_saldo,'Rp') }}</div>
+                    <div class="text-xs text-on-surface-variant">{{ $g->gerai_status }}</div>
                     <div class="text-xs mt-2">{{ $g->hasProduks()->where('produk_status','tersedia')->count() }} produk tersedia / {{ $g->hasProduks()->count() }} total</div>
                     <a href="{{ route('produk.getTable') }}?filters[produk_id_gerai][\$eq]={{ $g->gerai_id }}" class="inline-flex mt-2 h-8 px-3 text-xs rounded-lg border">Lihat Produk</a>
                 </div>
