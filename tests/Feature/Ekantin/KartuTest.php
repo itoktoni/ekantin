@@ -37,3 +37,17 @@ test('role user tidak boleh buka kartu table (menu + backend)', function () {
         ->assertOk()
         ->assertSee('href="'.route('kartu.getTable').'"', false);
 });
+
+test('role pengguna (siswa) tidak boleh buka kartu table (menu + backend)', function () {
+    $siswa = User::create(['name' => 'Siswa', 'email' => 'siswa@sekolah.id', 'password' => 'secret123', 'role' => 'pengguna']);
+    $siswa->markEmailAsVerified();
+    Kartu::create(['kartu_barcode' => 'SW002', 'kartu_id_user' => $siswa->id, 'kartu_nis' => '124', 'kartu_saldo' => 10000, 'kartu_status' => 'aktif']);
+
+    // backend dikunci
+    $this->actingAs($siswa)->get(route('kartu.getTable'))->assertForbidden();
+
+    // menu sidebar + bottom nav disembunyikan (cek via dashboard yang memakai layout yang sama)
+    $this->actingAs($siswa)->get(route('dashboard'))
+        ->assertOk()
+        ->assertDontSee('href="'.route('kartu.getTable').'"', false);
+});

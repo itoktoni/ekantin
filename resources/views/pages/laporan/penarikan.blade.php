@@ -4,7 +4,7 @@
     <div class="content mt-4 lg:mt-0">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
             <div>
-                <h2 class="text-lg font-bold flex items-center gap-2"><span class="material-symbols-outlined text-primary">savings</span> Laporan Penarikan</h2>
+                <h2 class="text-lg font-bold flex items-center gap-2"><span class="material-symbols-outlined text-primary">account_balance</span> Laporan Penarikan</h2>
                 <p class="text-xs text-on-surface-variant">Penarikan/penukaran uang gerai per status — ekspor CSV</p>
             </div>
             <div class="flex gap-2 no-print">

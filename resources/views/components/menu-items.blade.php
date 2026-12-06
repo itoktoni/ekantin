@@ -13,7 +13,7 @@
                 // vendor boleh POS (jual produk gerai sendiri) + pesanan/produk/transaksi/penarikan/pembagian/laporan — menu Gerai disembunyikan (info gerai tampil di profile)
                 'vendor' => ['dashboard','kasir.','gerai.getPesanan','produk.','transaksi.','penarikan.','pembagian.','laporan.'],
                 'orang_tua' => ['dashboard','kartu.getAnak','transaksi.','laporan.','topup.web'],
-                'pengguna' => ['dashboard','kartu.getTable','transaksi.','laporan.','topup.web'],
+                'pengguna' => ['dashboard','transaksi.','laporan.','topup.web'],
                 // kasir_sekolah: top up kartu + penarikan (penukaran) + pembagian harian
                 default => ['dashboard','topup.tunai','topup.web','penarikan.','pembagian.'],
             };
@@ -63,7 +63,8 @@
                 }
                 if (! $isAllowedO) { continue; }
             } elseif ($role === 'pengguna') {
-                $allowedPengguna = ['dashboard','kartu.getTable','transaksi.','laporan.','topup.web'];
+                // siswa: kartu sendiri tampil di dashboard — menu Kartu Pengguna disembunyikan
+                $allowedPengguna = ['dashboard','transaksi.','laporan.','topup.web'];
                 $isAllowedS = false;
                 foreach ($allowedPengguna as $pref) {
                     if ($routeName === $pref || str_starts_with($routeName, $pref)) { $isAllowedS = true; break; }

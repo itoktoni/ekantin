@@ -319,6 +319,17 @@ foreach (['table', 'save', 'create', 'update', 'delete', 'show'] as $act) {
     $restrict['user']['kartu.postDelete'][] = $act;
     $restrict['user']['kartu.getShow'][] = $act;
 }
+// Role pengguna (siswa): kartu sendiri tampil di dashboard — menu + backend kartu dikunci penuh.
+foreach (['table', 'save', 'create', 'update', 'delete', 'show'] as $act) {
+    $restrict['pengguna']['kartu.getTable'][] = $act;
+    $restrict['pengguna']['kartu.getCreate'][] = $act;
+    $restrict['pengguna']['kartu.postCreate'][] = $act;
+    $restrict['pengguna']['kartu.getUpdate'][] = $act;
+    $restrict['pengguna']['kartu.postUpdate'][] = $act;
+    $restrict['pengguna']['kartu.getDelete'][] = $act;
+    $restrict['pengguna']['kartu.postDelete'][] = $act;
+    $restrict['pengguna']['kartu.getShow'][] = $act;
+}
 // Produk: orang_tua/pengguna tidak boleh sama sekali — kunci rute yang belum terdaftar
 // (getTable/getCreate sudah dikunci di atas; update/delete/show lolos via ganti ID).
 // Master label ikut dikunci penuh untuk kedua peran ini.

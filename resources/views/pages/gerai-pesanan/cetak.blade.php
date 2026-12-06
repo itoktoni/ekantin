@@ -1,10 +1,5 @@
 <?php /** @var App\Models\Transaksi $trx */ ?>
 @php
-    $feeTotal = $trx->feeTotal();
-    $feeRincian = $trx->feeRincian();
-    $feePersen = \App\Models\Fee::persenMap();
-    $feeNama = \App\Models\Fee::namaMap();
-    $totalPotong = (int) $trx->transaksi_total + $feeTotal;
     $namaPengguna = $trx->hasKartu?->hasUser?->name ?? '-';
     $barcodePengguna = $trx->hasKartu?->kartu_barcode ?? '-';
     $nis = $trx->hasKartu?->kartu_nis ?? null;
@@ -20,7 +15,6 @@
             return ['name' => $i->item_nama.' @'.($i->hasGerai?->gerai_nama ?? '-'), 'qty' => (float) $i->item_qty, 'price' => (int) $i->item_harga];
         })->values()->all(),
         'total' => (int) $trx->transaksi_total,
-        'fee' => $feeTotal,
         'bersih' => (int) $trx->transaksi_bersih,
     ];
     $geraiLabel = $kelompok->keys()->implode(', ') ?: '-';
@@ -87,13 +81,6 @@
             <div class="r-sum">
                 <div><span>Subtotal (semua gerai)</span><span>{{ formatAngka((int)$trx->transaksi_total,'Rp') }}</span></div>
                 <div><span>Subtotal gerai ini</span><span>{{ formatAngka((int)$trx->hasItems->sum('item_subtotal'),'Rp') }}</span></div>
-                @if($feeTotal>0)
-                @foreach($feeRincian as $kode => $nominal)
-                <div class="r-fee"><span>Fee {{ $feeNama[$kode] ?? $kode }}@if(feeTarif($kode)) ({{ feeTarif($kode) }})@endif</span><span>{{ formatAngka((int)$nominal,'Rp') }}</span></div>
-                @endforeach
-                <div class="r-sum-total"><span>Total fee (transaksi)</span><span>{{ formatAngka($feeTotal,'Rp') }}</span></div>
-                <div class="r-sum-pay"><span>POTONG SALDO</span><span>{{ formatAngka($totalPotong,'Rp') }}</span></div>
-                @endif
                 <div class="r-saldo"><span>Saldo akhir</span><span>{{ $trx->transaksi_saldo_akhir!==null ? formatAngka((int)$trx->transaksi_saldo_akhir,'Rp') : '-' }}</span></div>
             </div>
 
@@ -128,8 +115,7 @@
             trx.items.forEach(it=>{lines.push({text:it.name,style:'normal'});lines.push({text:'  '+it.qty+' x '+new Intl.NumberFormat('id-ID').format(it.price)+' = '+new Intl.NumberFormat('id-ID').format(it.qty*it.price),style:'normal'});});
             lines.push({divider:true});
             lines.push({text:'Subtotal: Rp'+new Intl.NumberFormat('id-ID').format(trx.total),style:'normal'});
-            if(trx.fee) lines.push({text:'Fee: Rp'+new Intl.NumberFormat('id-ID').format(trx.fee),style:'normal'});
-            lines.push({text:'TOTAL POTONG: Rp'+new Intl.NumberFormat('id-ID').format(trx.total+trx.fee),style:'bold'});
+            lines.push({text:'TOTAL: Rp'+new Intl.NumberFormat('id-ID').format(trx.total),style:'bold'});
             lines.push({text:'REPRINT GERAI',style:'center'});
             if(window.BluetoothPrinter&&BluetoothPrinter.isNative()) BluetoothPrinter.printReceipt(lines,{paper_width:58,cut:true}); else window.print();
         });
@@ -168,8 +154,6 @@
         .r-subt{font-weight:700}
         .r-sum{font-size:10px;line-height:1.6}
         .r-sum div{display:flex;justify-content:space-between}
-        .r-fee{color:#666;font-size:9px}
-        .r-sum-total{font-weight:700;border-top:0.2mm dashed #aaa;margin-top:1mm;padding-top:0.8mm}
         .r-sum-pay{font-size:12px;font-weight:900;background:#000;color:#fff;padding:1mm 1.5mm;margin:1.2mm -1.5mm}
         .r-saldo{font-weight:800;border-top:0.2mm solid #ddd;margin-top:1.2mm;padding-top:0.9mm}
         .r-lunas{text-align:center;margin:1.5mm 0 0}

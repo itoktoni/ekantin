@@ -1,11 +1,11 @@
 <?php /** @var App\Models\Transaksi $model */ ?>
 <x-layouts::app>
-    <x-breadcrumb :items="[['url' => route('laporan.index'), 'label' => 'Laporan'], ['url' => '', 'label' => 'Laporan Vendor']]" />
+    <x-breadcrumb :items="[['url' => route('laporan.index'), 'label' => 'Laporan'], ['url' => '', 'label' => 'Laporan Pendapatan']]" />
     <div class="content mt-4 lg:mt-0">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
             <div>
-                <h2 class="text-lg font-bold flex items-center gap-2"><span class="material-symbols-outlined text-primary">store</span> Laporan Vendor</h2>
-                <p class="text-xs text-on-surface-variant">Omzet, fee, bersih, dan penarikan per gerai — ekspor CSV</p>
+                <h2 class="text-lg font-bold flex items-center gap-2"><span class="material-symbols-outlined text-primary">store</span> Laporan Pendapatan</h2>
+                <p class="text-xs text-on-surface-variant">Omzet, fee, bersih, sisa saldo, dan penarikan per gerai — ekspor CSV</p>
             </div>
             <div class="flex gap-2 no-print">
                 <a href="{{ route('laporan.ekspor', array_merge(request()->query(), ['report' => 'vendor', 'format' => 'csv'])) }}" class="inline-flex items-center gap-1.5 h-9 px-4 text-xs font-semibold rounded-xl border border-outline-variant bg-surface-container hover:bg-surface-container-high"><span class="material-symbols-outlined text-sm">download</span> CSV</a>
@@ -36,6 +36,7 @@
                 <th>Omzet</th>
                 <th>Fee</th>
                 <th>Bersih</th>
+                <th>Sisa Saldo</th>
                 <th>Trx</th>
                 <th>Diajukan</th>
                 <th>Selesai</th>
@@ -51,6 +52,7 @@
                     <td class="font-mono font-semibold">{{ formatAngka($r['omzet'],'Rp') }}</td>
                     <td class="font-mono text-xs">{{ formatAngka($r['fee'],'Rp') }}</td>
                     <td class="font-mono font-semibold text-primary">{{ formatAngka($r['bersih'],'Rp') }}</td>
+                    <td class="font-mono font-bold">{{ formatAngka($r['sisa_saldo'],'Rp') }}</td>
                     <td class="font-mono">{{ $r['trx'] }}×</td>
                     <td class="font-mono text-xs">{{ $r['diajukan'] ? formatAngka($r['diajukan'],'Rp') : '-' }}</td>
                     <td class="font-mono text-xs">{{ $r['selesai'] ? formatAngka($r['selesai'],'Rp') : '-' }}</td>
@@ -61,6 +63,7 @@
                     <td class="font-mono">{{ formatAngka($tot['omzet'],'Rp') }}</td>
                     <td class="font-mono">{{ formatAngka($tot['fee'],'Rp') }}</td>
                     <td class="font-mono text-primary">{{ formatAngka($tot['bersih'],'Rp') }}</td>
+                    <td class="font-mono font-bold">{{ formatAngka($tot['sisa_saldo'],'Rp') }}</td>
                     <td class="font-mono">{{ $tot['trx'] }}×</td>
                     <td class="font-mono">{{ formatAngka($tot['diajukan'],'Rp') }}</td>
                     <td class="font-mono">{{ formatAngka($tot['selesai'],'Rp') }}</td>
@@ -78,9 +81,11 @@
                             </div>
                             <span class="font-mono font-bold text-sm text-primary">{{ formatAngka($r['bersih'],'Rp') }}</span>
                         </div>
-                        <div class="grid grid-cols-3 gap-2 mt-2 pt-2 border-t border-outline-variant/50 text-xs">
+                        <div class="grid grid-cols-2 gap-2 mt-2 pt-2 border-t border-outline-variant/50 text-xs">
                             <div><p class="text-[10px] uppercase text-on-surface-variant">Omzet</p><p class="font-mono font-semibold">{{ formatAngka($r['omzet'],'Rp') }}</p></div>
                             <div><p class="text-[10px] uppercase text-on-surface-variant">Fee</p><p class="font-mono">{{ formatAngka($r['fee'],'Rp') }}</p></div>
+                            <div><p class="text-[10px] uppercase text-on-surface-variant">Bersih</p><p class="font-mono font-semibold text-primary">{{ formatAngka($r['bersih'],'Rp') }}</p></div>
+                            <div><p class="text-[10px] uppercase text-on-surface-variant">Sisa Saldo</p><p class="font-mono font-bold">{{ formatAngka($r['sisa_saldo'],'Rp') }}</p></div>
                             <div><p class="text-[10px] uppercase text-on-surface-variant">Ditarik</p><p class="font-mono">{{ formatAngka($r['selesai'],'Rp') }}</p></div>
                         </div>
                     </div>

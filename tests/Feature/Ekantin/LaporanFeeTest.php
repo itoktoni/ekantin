@@ -49,15 +49,16 @@ test("hub laporan tampil dan tiap laporan terpisah bisa dibuka admin", function 
         ->assertOk()
         ->assertSee('Laporan Transaksi')
         ->assertSee('Laporan Fee')
-        ->assertSee('Laporan Vendor')
+        ->assertSee('Laporan Pendapatan')
         ->assertSee('Laporan Penarikan');
     $this->get(route('laporan.transaksi'))->assertOk()->assertSee('Rp20.000');
     $this->get(route('laporan.fee'))->assertOk()
         ->assertSee('Rincian per Fee')->assertSee('Kebersihan')->assertSee('Rp1.200')
         ->assertSee('1%'); // persen dari master fee
-    $gerai->update(['gerai_bank' => 'BCA', 'gerai_no_rekening' => '1234567890', 'gerai_nama_rekening' => 'Budi']);
+    $gerai->update(['gerai_bank' => 'BCA', 'gerai_no_rekening' => '1234567890', 'gerai_nama_rekening' => 'Budi', 'gerai_saldo' => 50000]);
     $this->get(route('laporan.vendor'))->assertOk()->assertSee($gerai->gerai_nama)->assertSee('Omzet')
-        ->assertSee('BCA')->assertSee('1234567890')->assertSee('Budi');
+        ->assertSee('BCA')->assertSee('1234567890')->assertSee('Budi')
+        ->assertSee('Sisa Saldo', false)->assertSee('Rp50.000', false);
     $this->get(route('laporan.penarikan'))->assertOk()->assertSee('diajukan')->assertSee('Rp15.000');
     foreach (['transaksi', 'fee', 'vendor', 'penarikan'] as $rep) {
         $this->get(route('laporan.ekspor', ['report' => $rep, 'format' => 'csv']))->assertOk();
@@ -222,7 +223,8 @@ test("laporan transaksi vendor memakai total dan bersih pembelian minus penarika
         ->assertSee('Rp15.000', false)
         ->assertSee('Rp14.000', false)
         ->assertSee('Rp5.000', false)
-        ->assertSee('pembelian − penarikan', false)
+        ->assertSee('Total Penjualan', false)
+        ->assertSee('Sisa Saldo', false)
         ->assertSee('Penarikan', false)
         ->assertDontSee('href="'.route('laporan.fee').'"', false);
 

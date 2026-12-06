@@ -12,7 +12,7 @@
             ['route' => 'dashboard', 'icon' => 'home', 'label' => 'Home'],
             ['route' => 'topup.tunai', 'icon' => 'payments', 'label' => 'TopUp'],
             ['route' => 'topup.web', 'icon' => 'account_balance_wallet', 'label' => 'QRIS'],
-            ['route' => 'penarikan.getTable', 'icon' => 'savings', 'label' => 'Tukar'],
+            ['route' => 'penarikan.getTable', 'icon' => 'account_balance', 'label' => 'Tukar'],
             ['route' => 'pembagian.getTable', 'icon' => 'payments', 'label' => 'Bagi'],
         ],
         'orang_tua' => [
@@ -24,7 +24,7 @@
         ],
         'pengguna' => [
             ['route' => 'dashboard', 'icon' => 'home', 'label' => 'Home'],
-            ['route' => 'kartu.getTable', 'icon' => 'badge', 'label' => 'Kartu'],
+            ['route' => 'profile.edit', 'icon' => 'person', 'label' => 'Profil'],
             ['route' => 'transaksi.getTable', 'icon' => 'receipt_long', 'label' => 'Jajan'],
             ['route' => 'laporan.index', 'icon' => 'assessment', 'label' => 'Laporan'],
             ['route' => 'topup.web', 'icon' => 'account_balance_wallet', 'label' => 'TopUp'],

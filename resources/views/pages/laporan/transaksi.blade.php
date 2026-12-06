@@ -48,13 +48,13 @@
                 <div class="text-xs text-on-surface-variant">berhasil</div>
             </div>
             <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4">
-                <div class="flex items-center gap-2 mb-1"><span class="material-symbols-outlined text-info text-lg">payments</span><span class="text-[11px] font-semibold uppercase text-on-surface-variant">Total</span></div>
+                <div class="flex items-center gap-2 mb-1"><span class="material-symbols-outlined text-info text-lg">payments</span><span class="text-[11px] font-semibold uppercase text-on-surface-variant">{{ $isVendorSaja ? 'Total Penjualan' : 'Total' }}</span></div>
                 <div class="text-lg font-bold">{{ formatAngka($isVendorSaja ? $totalVendor : $ringkas['total'],'Rp') }}</div>
-                <div class="text-xs text-on-surface-variant">{{ $isVendorSaja ? 'pembelian − penarikan' : ($isVendorLaporan ? 'omzet kotor' : 'total jajan') }}</div>
+                <div class="text-xs text-on-surface-variant">{{ $isVendorSaja ? 'total keseluruhan penjualan' : ($isVendorLaporan ? 'omzet kotor' : 'total jajan') }}</div>
             </div>
             @if($isVendorSaja)
             <a href="{{ route('laporan.penarikan', request()->query()) }}" wire:navigate class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 hover:border-primary transition-colors">
-                <div class="flex items-center gap-2 mb-1"><span class="material-symbols-outlined text-warning text-lg">savings</span><span class="text-[11px] font-semibold uppercase text-on-surface-variant">Penarikan</span></div>
+                <div class="flex items-center gap-2 mb-1"><span class="material-symbols-outlined text-warning text-lg">account_balance</span><span class="text-[11px] font-semibold uppercase text-on-surface-variant">Penarikan</span></div>
                 <div class="text-lg font-bold">{{ formatAngka($ringkas['tarik_total'] ?? 0,'Rp') }}</div>
                 <div class="text-xs text-on-surface-variant">{{ $ringkas['tarik_jumlah'] ?? 0 }}× penarikan • klik untuk rincian</div>
             </a>
@@ -74,7 +74,7 @@
             @endif
             @if($isVendorLaporan)
             <div class="bg-primary text-on-primary rounded-xl p-4">
-                <div class="flex items-center gap-2 mb-1"><span class="material-symbols-outlined text-on-primary text-lg">account_balance_wallet</span><span class="text-[11px] font-semibold uppercase text-on-primary/80">Bersih Vendor</span></div>
+                <div class="flex items-center gap-2 mb-1"><span class="material-symbols-outlined text-on-primary text-lg">account_balance_wallet</span><span class="text-[11px] font-semibold uppercase text-on-primary/80">{{ $isVendorSaja ? 'Sisa Saldo' : 'Bersih Vendor' }}</span></div>
                 <div class="text-xl font-bold">{{ formatAngka($isVendorSaja ? $bersihVendor : $ringkas['bersih'],'Rp') }}</div>
                 <div class="text-xs text-on-primary/70">{{ $isVendorSaja ? 'pembelian − penarikan' : 'diteruskan ke gerai' }}</div>
             </div>

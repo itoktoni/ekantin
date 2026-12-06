@@ -273,7 +273,7 @@ class LaporanController extends Controller
         return $q;
     }
 
-    // === Laporan Vendor: GET /laporan/vendor ===
+    // === Laporan Pendapatan (per gerai): GET /laporan/vendor ===
     public function getVendor(GeneralRequest $request)
     {
         $this->assertLaporanAkses('vendor');
@@ -299,12 +299,12 @@ class LaporanController extends Controller
         $gerais = $geraiQ->get();
 
         $rekap = [];
-        $tot = ['omzet' => 0, 'fee' => 0, 'bersih' => 0, 'trx' => 0, 'diajukan' => 0, 'selesai' => 0];
+        $tot = ['omzet' => 0, 'fee' => 0, 'bersih' => 0, 'sisa_saldo' => 0, 'trx' => 0, 'diajukan' => 0, 'selesai' => 0];
         foreach ($gerais as $g) {
             $r = $this->rekapGerai((int) $g->gerai_id, $dari, $sampai);
-            $rekap[] = array_merge(['gerai' => $g], $r);
+            $rekap[] = array_merge(['gerai' => $g, 'sisa_saldo' => (int) $g->gerai_saldo], $r);
             foreach (array_keys($tot) as $k) {
-                $tot[$k] += $r[$k];
+                $tot[$k] += $r[$k] ?? ($k === 'sisa_saldo' ? (int) $g->gerai_saldo : 0);
             }
         }
 
@@ -394,7 +394,7 @@ class LaporanController extends Controller
             abort(404);
         }
         $this->assertLaporanAkses($jenis);
-        $judul = ['transaksi' => 'Laporan Transaksi', 'fee' => 'Laporan Fee', 'vendor' => 'Laporan Vendor', 'penarikan' => 'Laporan Penarikan'][$jenis];
+        $judul = ['transaksi' => 'Laporan Transaksi', 'fee' => 'Laporan Fee', 'vendor' => 'Laporan Pendapatan', 'penarikan' => 'Laporan Penarikan'][$jenis];
         $data = ['judul' => $judul, 'jenis' => $jenis, 'model' => $this->model];
         if ($jenis === 'transaksi') {
             $query = $this->baseQuery($request);
@@ -506,12 +506,12 @@ class LaporanController extends Controller
 
         return response()->streamDownload(function () use ($rekap) {
             $out = fopen('php://output', 'w');
-            fputcsv($out, ['gerai', 'vendor', 'bank', 'no_rekening', 'atas_nama', 'omzet', 'fee', 'bersih', 'transaksi', 'penarikan_diajukan', 'penarikan_selesai']);
+            fputcsv($out, ['gerai', 'vendor', 'bank', 'no_rekening', 'atas_nama', 'omzet', 'fee', 'bersih', 'sisa_saldo', 'transaksi', 'penarikan_diajukan', 'penarikan_selesai']);
             foreach ($rekap as $r) {
                 fputcsv($out, [
                     $r['gerai']->gerai_nama, $r['gerai']->hasVendor?->name ?? '-',
                     $r['gerai']->gerai_bank ?? '', $r['gerai']->gerai_no_rekening ?? '', $r['gerai']->gerai_nama_rekening ?? '',
-                    $r['omzet'], $r['fee'], $r['bersih'], $r['trx'], $r['diajukan'], $r['selesai'],
+                    $r['omzet'], $r['fee'], $r['bersih'], $r['sisa_saldo'], $r['trx'], $r['diajukan'], $r['selesai'],
                 ]);
             }
             fclose($out);
