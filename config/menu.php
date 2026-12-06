@@ -45,7 +45,6 @@ return [
                 ['route' => 'label.getTable', 'icon' => 'label', 'label' => 'Label Kesehatan', 'match' => ['label.*']],
                 ['route' => 'transaksi.getTable', 'icon' => 'receipt_long', 'label' => 'Transaksi', 'match' => ['transaksi.*']],
                 ['route' => 'penarikan.getTable', 'icon' => 'savings', 'label' => 'Penarikan', 'match' => ['penarikan.*']],
-                ['route' => 'pembagian.getTable', 'icon' => 'payments', 'label' => 'Pembagian Harian', 'match' => ['pembagian.*']],
             ],
         ],
         [

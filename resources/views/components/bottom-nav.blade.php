@@ -13,7 +13,6 @@
             ['route' => 'topup.tunai', 'icon' => 'payments', 'label' => 'TopUp'],
             ['route' => 'topup.web', 'icon' => 'account_balance_wallet', 'label' => 'QRIS'],
             ['route' => 'penarikan.getTable', 'icon' => 'account_balance', 'label' => 'Tukar'],
-            ['route' => 'pembagian.getTable', 'icon' => 'payments', 'label' => 'Bagi'],
         ],
         'orang_tua' => [
             ['route' => 'dashboard', 'icon' => 'home', 'label' => 'Home'],
