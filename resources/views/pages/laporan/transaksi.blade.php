@@ -82,12 +82,6 @@
                 <div class="text-xl font-bold">{{ formatAngka($isVendorSaja ? $bersihVendor : $ringkas['bersih'],'Rp') }}</div>
                 <div class="text-xs text-on-primary/70">{{ $isVendorSaja ? 'pembelian − penarikan' : 'diteruskan ke gerai' }}</div>
             </div>
-            @elseif(auth()->user()?->role !== 'user')
-            <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4">
-                <div class="flex items-center gap-2 mb-1"><span class="material-symbols-outlined text-success text-lg">trending_up</span><span class="text-[11px] font-semibold uppercase text-on-surface-variant">Rata-rata</span></div>
-                <div class="text-lg font-bold">{{ $ringkas['jumlah'] ? formatAngka((int)round($ringkas['total']/$ringkas['jumlah']),'Rp') : 'Rp0' }}</div>
-                <div class="text-xs text-on-surface-variant">per transaksi</div>
-            </div>
             @endif
         </div>
 
