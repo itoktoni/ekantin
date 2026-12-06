@@ -54,7 +54,7 @@
             <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4">
                 <div class="flex items-center gap-2 mb-1"><span class="material-symbols-outlined text-info text-lg">payments</span><span class="text-[11px] font-semibold uppercase text-on-surface-variant">{{ $isVendorSaja ? 'Total Penjualan' : 'Total' }}</span></div>
                 <div class="text-lg font-bold">{{ formatAngka($isVendorSaja ? $totalVendor : $ringkas['total'],'Rp') }}</div>
-                <div class="text-xs text-on-surface-variant">{{ $isVendorSaja ? 'total keseluruhan penjualan' : ($isVendorLaporan ? 'omzet kotor' : 'total jajan') }}</div>
+                <div class="text-xs text-on-surface-variant">{{ $isVendorSaja ? 'total keseluruhan penjualan' : ($isVendorLaporan ? 'omzet kotor' : 'total pembelian') }}</div>
             </div>
             @if($isVendorSaja)
             <a href="{{ route('laporan.penarikan', request()->query()) }}" wire:navigate class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 hover:border-primary transition-colors">
@@ -82,7 +82,7 @@
                 <div class="text-xl font-bold">{{ formatAngka($isVendorSaja ? $bersihVendor : $ringkas['bersih'],'Rp') }}</div>
                 <div class="text-xs text-on-primary/70">{{ $isVendorSaja ? 'pembelian − penarikan' : 'diteruskan ke gerai' }}</div>
             </div>
-            @else
+            @elseif(auth()->user()?->role !== 'user')
             <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4">
                 <div class="flex items-center gap-2 mb-1"><span class="material-symbols-outlined text-success text-lg">trending_up</span><span class="text-[11px] font-semibold uppercase text-on-surface-variant">Rata-rata</span></div>
                 <div class="text-lg font-bold">{{ $ringkas['jumlah'] ? formatAngka((int)round($ringkas['total']/$ringkas['jumlah']),'Rp') : 'Rp0' }}</div>

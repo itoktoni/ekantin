@@ -227,7 +227,7 @@
             <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4">
                 <div class="flex items-center gap-2 mb-1"><span class="material-symbols-outlined text-warning">today</span><span class="text-[11px] font-semibold uppercase text-on-surface-variant">Jajan Hari Ini</span></div>
                 <div class="text-lg font-bold">{{ $statsPengguna['transaksi_hari_ini'] ?? 0 }}x</div>
-                <div class="text-xs text-on-surface-variant">{{ formatAngka((int)($statsPengguna['pakai_hari_ini'] ?? 0),'Rp') }} • Fee {{ formatAngka((int)($statsPengguna['fee_hari_ini'] ?? 0),'Rp') }}</div>
+                <div class="text-xs text-on-surface-variant">Total {{ formatAngka((int)($statsPengguna['pakai_hari_ini'] ?? 0),'Rp') }} jajan hari ini</div>
             </div>
         </div>
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 mb-5">

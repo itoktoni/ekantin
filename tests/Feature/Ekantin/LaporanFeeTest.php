@@ -213,6 +213,24 @@ test("siswa tidak melihat fee di laporan transaksi", function () {
         ->assertSee('<th>Fee</th>', false);
 });
 
+test('role user tidak melihat kartu rata-rata dan total berlabel pembelian', function () {
+    $user = User::create(['name' => 'Biasa', 'email' => 'biasa@sekolah.id', 'password' => 'secret123', 'role' => 'user']);
+    $user->markEmailAsVerified();
+
+    $this->actingAs($user)->get(route('laporan.transaksi'))
+        ->assertOk()
+        ->assertDontSee('Rata-rata', false)
+        ->assertSee('total pembelian', false)
+        ->assertDontSee('total jajan', false);
+
+    $siswa = User::create(['name' => 'Siswa', 'email' => 'siswa@sekolah.id', 'password' => 'secret123', 'role' => 'pengguna']);
+    $siswa->markEmailAsVerified();
+    $this->actingAs($siswa)->get(route('laporan.transaksi'))
+        ->assertOk()
+        ->assertSee('Rata-rata', false)
+        ->assertSee('total pembelian', false);
+});
+
 test("vendor ditolak di laporan fee tapi boleh laporan lain", function () {
     [$kartu] = $this->seedEkantinDasar();
     $vendor = User::where('email', 'vendor@sekolah.id')->firstOrFail();
