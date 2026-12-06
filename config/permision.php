@@ -170,6 +170,10 @@ foreach (['orang_tua', 'pengguna'] as $peran) {
         $restrict[$peran]['laporan.penarikan'][] = $act;
     }
 }
+// Laporan fee disembunyikan untuk vendor (menu + hub + backend via assertLaporanAkses).
+foreach (['table', 'save', 'create', 'update', 'delete', 'show', 'transaksi', 'fee', 'vendor'] as $act) {
+    $restrict['vendor']['laporan.fee'][] = $act;
+}
 // Pembagian harian: kasir BOLEH (pelaku bagi — getTable/getBagi/postBagi);
 // vendor hanya lihat history (table); orang tua/pengguna tidak boleh sama sekali.
 foreach (['orang_tua','pengguna'] as $peran) {
@@ -290,6 +294,18 @@ foreach (['orang_tua', 'pengguna'] as $peran) {
 // ortu/pengguna ditolak. Kasir ditolak via blok kasir di atas (hanya top up).
 foreach (['orang_tua', 'pengguna'] as $peran) {
     $restrict[$peran]['kasir.postPos'][] = 'pos';
+}
+// Master label = daftar "yang dilarang" — vendor tidak boleh melihat sama sekali
+// (input label di form produk juga disembunyikan + dibuang via ProdukController).
+foreach (['table', 'save', 'create', 'update', 'delete', 'show'] as $act) {
+    $restrict['vendor']['label.getTable'][] = $act;
+    $restrict['vendor']['label.getCreate'][] = $act;
+    $restrict['vendor']['label.postCreate'][] = $act;
+    $restrict['vendor']['label.getUpdate'][] = $act;
+    $restrict['vendor']['label.postUpdate'][] = $act;
+    $restrict['vendor']['label.getDelete'][] = $act;
+    $restrict['vendor']['label.postDelete'][] = $act;
+    $restrict['vendor']['label.getShow'][] = $act;
 }
 // Produk: orang_tua/pengguna tidak boleh sama sekali — kunci rute yang belum terdaftar
 // (getTable/getCreate sudah dikunci di atas; update/delete/show lolos via ganti ID).

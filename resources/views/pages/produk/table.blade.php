@@ -20,6 +20,8 @@
             $currentSort = request('sort.0', '');
             $sortField = str_replace(':desc','',str_replace(':asc','',$currentSort));
             $sortDir = str_contains($currentSort, ':desc') ? 'desc' : 'asc';
+            // Kolom label ("yang dilarang") disembunyikan untuk vendor.
+            $sembunyiLabel = auth()->user()?->role === 'vendor';
         @endphp
 
         <x-table>
@@ -27,7 +29,9 @@
                 <x-table-checkbox :model="$model" onchange="toggleAll(this)" />
                 <th>Actions</th>
                 @foreach ($model::$sortColumns as $column)
+                @if(!($sembunyiLabel && $column === 'produk_label'))
                 <x-table-sort field="{{ $column }}" label="{{ formatLabel($column) }}" :sortField="$sortField" :sortDir="$sortDir" />
+                @endif
                 @endforeach
             </x-slot:head>
 
@@ -37,6 +41,7 @@
                     <x-table-row-checkbox :model="$model" :value="$table->field_primary" />
                     <x-table-action :model="$model" :id="$table->field_primary" />
                     @foreach ($model::$sortColumns as $column)
+                    @if(!($sembunyiLabel && $column === 'produk_label'))
                     <td>
                         @if($column === 'produk_harga')
                             {{ formatAngka((int)$table->$column,'Rp') }}
@@ -46,6 +51,7 @@
                             {{ $table->$column }}
                         @endif
                     </td>
+                    @endif
                     @endforeach
                 </tr>
                 @endforeach
@@ -58,7 +64,9 @@
                     <div class="border border-outline-variant rounded-xl p-4 bg-surface-container-lowest shadow-sm" data-id="{{ $table->field_primary }}">
                         <p class="text-sm font-bold text-on-surface truncate mb-1">{{ $table->field_name }}</p>
                         <p class="text-[11px] font-semibold inline-flex px-2 py-0.5 rounded-full bg-surface-container border border-outline-variant mb-1">{{ $table->produk_kategori ?? '-' }}</p>
+                        @if(!$sembunyiLabel)
                         <p class="text-[11px] font-semibold inline-flex px-2 py-0.5 rounded-full bg-surface-container border border-outline-variant mb-3">{{ $table->produk_label ?? '-' }}</p>
+                        @endif
                         <div class="grid grid-cols-2 gap-3 mb-3">
                             <div>
                                 <p class="text-[10px] text-on-surface-variant uppercase tracking-wide mb-0.5">Harga</p>

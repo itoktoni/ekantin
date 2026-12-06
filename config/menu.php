@@ -52,7 +52,7 @@ return [
             'label' => 'Laporan & Fee',
             'items' => [
                 ['route' => 'laporan.transaksi', 'icon' => 'receipt_long', 'label' => 'Lap. Transaksi', 'match' => ['laporan.transaksi'], 'roles' => ['admin', 'super_admin', 'developer', 'vendor', 'orang_tua', 'pengguna']],
-                ['route' => 'laporan.fee', 'icon' => 'percent', 'label' => 'Lap. Fee', 'match' => ['laporan.fee'], 'roles' => ['admin', 'super_admin', 'developer', 'vendor', 'orang_tua', 'pengguna']],
+                ['route' => 'laporan.fee', 'icon' => 'percent', 'label' => 'Lap. Fee', 'match' => ['laporan.fee'], 'roles' => ['admin', 'super_admin', 'developer', 'orang_tua', 'pengguna']],
                 ['route' => 'laporan.vendor', 'icon' => 'store', 'label' => 'Lap. Vendor', 'match' => ['laporan.vendor'], 'roles' => ['admin', 'super_admin', 'developer', 'vendor']],
                 ['route' => 'laporan.penarikan', 'icon' => 'savings', 'label' => 'Lap. Penarikan', 'match' => ['laporan.penarikan'], 'roles' => ['admin', 'super_admin', 'developer', 'vendor', 'kasir_sekolah']],
                 ['route' => 'fee.getTable', 'icon' => 'percent', 'label' => 'Fee Produk', 'match' => ['fee.*']],

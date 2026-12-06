@@ -87,7 +87,7 @@
                         <div class="text-xs font-mono text-on-surface-variant">{{ $row->hasKartu?->kartu_barcode ?? '' }}</div>
                     </td>
                     <td class="text-xs">{{ $row->hasItems->map(fn ($i) => $i->hasGerai?->gerai_nama)->filter()->unique()->implode(', ') ?: ($row->hasGerai?->gerai_nama ?? '-') }}</td>
-                    <td><x-badge type="info">{{ $row->transaksi_jenis }}</x-badge></td>
+                    <td><x-badge :type="match($row->transaksi_jenis){'beli'=>'success','topup_web','topup_tunai'=>'info','withdraw'=>'warning','refund'=>'error',default=>'default'}">{{ \App\Enums\Ekantin\TransaksiJenisEnum::getDescription($row->transaksi_jenis) }}</x-badge></td>
                     <td class="font-mono font-semibold">{{ formatAngka((int)$row->transaksi_total,'Rp') }}</td>
                     <td class="font-mono text-xs" title="{{ collect($rincianFee)->map(fn($v,$k)=>$k.': '.formatAngka((int)$v,'Rp'))->implode(', ') ?: '-' }}">{{ $row->feeTotal() ? formatAngka($row->feeTotal(),'Rp') : '-' }}</td>
                     <td><x-badge :type="match($row->transaksi_status){'berhasil'=>'success','menunggu'=>'warning',default=>'error'}">{{ $row->transaksi_status }}</x-badge></td>
@@ -107,7 +107,7 @@
                             <x-badge :type="match($row->transaksi_status){'berhasil'=>'success','menunggu'=>'warning',default=>'error'}">{{ $row->transaksi_status }}</x-badge>
                         </div>
                         <div class="flex items-center justify-between mt-2 pt-2 border-t border-outline-variant/50">
-                            <span class="text-xs"><x-badge type="info">{{ $row->transaksi_jenis }}</x-badge> <span class="font-mono text-on-surface-variant">fee {{ $row->feeTotal() ? formatAngka($row->feeTotal(),'Rp') : '-' }}</span></span>
+                            <span class="text-xs"><x-badge :type="match($row->transaksi_jenis){'beli'=>'success','topup_web','topup_tunai'=>'info','withdraw'=>'warning','refund'=>'error',default=>'default'}">{{ \App\Enums\Ekantin\TransaksiJenisEnum::getDescription($row->transaksi_jenis) }}</x-badge> <span class="font-mono text-on-surface-variant">fee {{ $row->feeTotal() ? formatAngka($row->feeTotal(),'Rp') : '-' }}</span></span>
                             <span class="font-mono font-bold text-sm">{{ formatAngka((int)$row->transaksi_total,'Rp') }}</span>
                         </div>
                     </div>

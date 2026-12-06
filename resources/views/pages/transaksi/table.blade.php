@@ -69,7 +69,7 @@
                             @endif
                         </div>
                     </td>
-                    <td><x-badge type="info">{{ $table->transaksi_jenis }}</x-badge></td>
+                    <td><x-badge :type="match($table->transaksi_jenis){'beli'=>'success','topup_web','topup_tunai'=>'info','withdraw'=>'warning','refund'=>'error',default=>'default'}">{{ \App\Enums\Ekantin\TransaksiJenisEnum::getDescription($table->transaksi_jenis) }}</x-badge></td>
                     <td><x-badge :type="match($table->transaksi_status){'berhasil'=>'success','menunggu'=>'warning','gagal','dibatalkan'=>'error',default=>'default'}">{{ $table->transaksi_status }}</x-badge></td>
                     <td class="font-mono font-semibold">{{ formatAngka((int) $table->transaksi_total, 'Rp') }}</td>
                     @if($bolehLihatFee)
@@ -91,7 +91,7 @@
                     @endphp
                     <div class="border border-outline-variant rounded-xl p-4 bg-surface-container-lowest shadow-sm hover:border-primary/40 cursor-pointer" data-id="{{ $table->field_primary }}" onclick="window.location='{{ moduleRoute('getUpdate', ['id' => $table->field_primary]) }}'">
                         <p class="text-sm font-bold text-on-surface truncate mb-1">{{ $namaPenggunaM }} <span class="font-mono font-normal text-xs text-primary">{{ $table->transaksi_kode ?? '#'.$table->field_primary }}</span></p>
-                        <p class="text-xs font-mono text-on-surface-variant truncate mb-3">{{ $table->transaksi_jenis }} • {{ formatAngka((int) $table->transaksi_total, 'Rp') }} @if($bolehLihatFee && $feeTotalM>0) <span class="text-error">-{{ formatAngka($feeTotalM, 'Rp') }} fee</span> @endif</p>
+                        <p class="text-xs font-mono text-on-surface-variant truncate mb-3">{{ \App\Enums\Ekantin\TransaksiJenisEnum::getDescription($table->transaksi_jenis) }} • {{ formatAngka((int) $table->transaksi_total, 'Rp') }} @if($bolehLihatFee && $feeTotalM>0) <span class="text-error">-{{ formatAngka($feeTotalM, 'Rp') }} fee</span> @endif</p>
                         <div class="grid grid-cols-2 gap-3 mb-3">
                             <div>
                                 <p class="text-[10px] text-on-surface-variant uppercase tracking-wide mb-0.5">Status</p>

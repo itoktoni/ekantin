@@ -184,3 +184,23 @@ test("orang tua ditolak di laporan vendor dan penarikan", function () {
     $this->get(route('laporan.transaksi'))->assertOk();
     $this->get(route('laporan.fee'))->assertOk();
 });
+
+test("vendor ditolak di laporan fee tapi boleh laporan lain", function () {
+    [$kartu] = $this->seedEkantinDasar();
+    $vendor = User::where('email', 'vendor@sekolah.id')->firstOrFail();
+    $vendor->markEmailAsVerified();
+    $this->actingAs($vendor);
+    // backend: langsung 403 (via policy + assertLaporanAkses)
+    $this->get(route('laporan.fee'))->assertForbidden();
+    $this->get(route('laporan.ekspor', ['report' => 'fee', 'format' => 'csv']))->assertForbidden();
+    $this->get(route('laporan.cetak', ['jenis' => 'fee']))->assertForbidden();
+    // hub + sidebar: kartu dan menu Laporan Fee tidak tampil
+    $this->get(route('laporan.index'))
+        ->assertOk()
+        ->assertDontSee('Laporan Fee', false)
+        ->assertDontSee('href="'.route('laporan.fee').'"', false);
+    // laporan lain tetap boleh
+    $this->get(route('laporan.transaksi'))->assertOk();
+    $this->get(route('laporan.vendor'))->assertOk();
+    $this->get(route('laporan.penarikan'))->assertOk();
+});

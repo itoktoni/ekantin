@@ -27,12 +27,14 @@ class LaporanController extends Controller
     // Batas role per laporan (lapis controller; cermin di config/permision.php):
     // - kasir hanya boleh penarikan (penukaran uang)
     // - orang_tua/pengguna tidak boleh vendor & penarikan
+    // - vendor tidak boleh fee (rincian potongan disembunyikan)
     private function assertLaporanAkses(string $laporan): void
     {
         $deny = [
             'kasir_sekolah' => ['transaksi', 'fee', 'vendor'],
             'orang_tua' => ['vendor', 'penarikan'],
             'pengguna' => ['vendor', 'penarikan'],
+            'vendor' => ['fee'],
         ];
         if (in_array($laporan, $deny[auth()->user()?->role] ?? [], true)) {
             abort(403, 'Tidak boleh membuka laporan ini.');
@@ -178,6 +180,7 @@ class LaporanController extends Controller
             'kasir_sekolah' => ['transaksi', 'fee', 'vendor'],
             'orang_tua' => ['vendor', 'penarikan'],
             'pengguna' => ['vendor', 'penarikan'],
+            'vendor' => ['fee'],
         ][$role] ?? [], true);
 
         $geraiQ = Gerai::query();

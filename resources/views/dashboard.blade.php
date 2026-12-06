@@ -53,11 +53,13 @@
             @if($recentTransaksi->isNotEmpty())
             <div class="overflow-x-auto">
                 <table class="w-full text-sm">
-                    <thead><tr class="text-left text-xs uppercase text-on-surface-variant border-b"><th class="pb-2">Waktu</th><th class="pb-2">Pengguna</th><th class="pb-2">Gerai</th><th class="pb-2">Total</th><th class="pb-2">Fee</th><th class="pb-2">Bersih</th></tr></thead>
+                    <thead><tr class="text-left text-xs uppercase text-on-surface-variant border-b"><th class="pb-2">Waktu</th><th class="pb-2">Jenis</th><th class="pb-2">Status</th><th class="pb-2">Pengguna</th><th class="pb-2">Gerai</th><th class="pb-2">Total</th><th class="pb-2">Fee</th><th class="pb-2">Bersih</th></tr></thead>
                     <tbody>
                         @foreach($recentTransaksi as $tr)
                         <tr class="border-b border-outline-variant/50">
                             <td class="py-2 text-xs">{{ formatDate($tr->created_at,true) }}</td>
+                            <td class="py-2"><x-badge :type="match($tr->transaksi_jenis){'beli'=>'success','topup_web','topup_tunai'=>'info','withdraw'=>'warning','refund'=>'error',default=>'default'}">{{ \App\Enums\Ekantin\TransaksiJenisEnum::getDescription($tr->transaksi_jenis) }}</x-badge></td>
+                            <td class="py-2"><x-badge :type="match($tr->transaksi_status){'berhasil'=>'success','menunggu'=>'warning','gagal','dibatalkan'=>'error',default=>'default'}">{{ \App\Enums\Ekantin\TransaksiStatusEnum::getDescription($tr->transaksi_status) }}</x-badge></td>
                             <td class="py-2">{{ $tr->hasKartu?->hasUser?->name ?? '-' }}</td>
                             <td class="py-2 text-xs">{{ $tr->hasItems->map(fn($i)=>$i->hasGerai?->gerai_nama)->filter()->unique()->implode(', ') }}</td>
                             <td class="py-2 font-mono">{{ formatAngka((int)$tr->transaksi_total,'Rp') }}</td>

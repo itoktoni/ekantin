@@ -54,6 +54,40 @@ class ProdukController extends Controller
         return $q;
     }
 
+    protected function getFields()
+    {
+        // Salinan ControllerTrait::getFields() — trait tidak bisa dipanggil via parent::,
+        // jadi logikanya ditulis ulang di sini dengan filter label dibuang untuk vendor.
+        $fields = [];
+        if (property_exists($this->model, 'filterColumns') && ! empty($this->model::$filterColumns)) {
+            foreach ($this->model::$filterColumns as $key => $value) {
+                if ($value === false || $value === null || $value === '') {
+                    continue;
+                }
+                if (is_numeric($key)) {
+                    $fields[$value] = ucwords(str_replace('_', ' ', $value));
+                } else {
+                    $fields[$key] = $value;
+                }
+            }
+        }
+        // Filter "Label" (= daftar yang dilarang) disembunyikan untuk vendor.
+        if (auth()->user()?->role === 'vendor') {
+            unset($fields['produk_label']);
+        }
+
+        return $fields;
+    }
+
+    // Vendor tidak boleh melihat/mengubah "yang dilarang": buang input label
+    // agar create tersimpan null dan update mempertahankan nilai lama (via validasi rules).
+    private function stripLabelUntukVendor(GeneralRequest $request): void
+    {
+        if (auth()->user()?->role === 'vendor') {
+            $request->request->remove('produk_label');
+        }
+    }
+
     // Vendor hanya boleh kelola produk gerainya sendiri (cek IDOR: ganti ID di URL/form).
     private function assertGeraiMilik(int $geraiId): void
     {
@@ -113,6 +147,7 @@ class ProdukController extends Controller
     public function postCreate(GeneralRequest $request)
     {
         $this->assertGeraiMilik((int) $request->input('produk_id_gerai'));
+        $this->stripLabelUntukVendor($request);
         $this->mergeFoto($request);
 
         return $this->traitPostCreate($request);
@@ -121,6 +156,7 @@ class ProdukController extends Controller
     public function postUpdate(GeneralRequest $request, $id)
     {
         $this->assertProdukMilik((int) $id);
+        $this->stripLabelUntukVendor($request);
         // Cegah pindah produk sendiri ke gerai orang lain via ganti produk_id_gerai.
         if ($request->filled('produk_id_gerai')) {
             $this->assertGeraiMilik((int) $request->input('produk_id_gerai'));
