@@ -9,6 +9,23 @@ use Tests\Feature\Ekantin\SeedEkantin;
 
 uses(RefreshDatabase::class, SeedEkantin::class);
 
+test('tabel penarikan ter-render untuk semua status (diajukan, diselesaikan, dibatalkan)', function () {
+    [$kartu, $gerai] = $this->seedEkantinDasar();
+    foreach (['diajukan', 'diselesaikan', 'dibatalkan', 'ditolak'] as $status) {
+        Penarikan::create([
+            'penarikan_id_gerai' => $gerai->gerai_id, 'penarikan_nominal' => 10000,
+            'penarikan_tanggal' => today(), 'penarikan_status' => $status,
+        ]);
+    }
+    $admin = User::create(['name' => 'A', 'email' => 'a@x.id', 'password' => 'secret123', 'role' => 'super_admin']);
+    $admin->markEmailAsVerified();
+
+    $this->actingAs($admin)->get(route('penarikan.getTable'))
+        ->assertOk()
+        ->assertSee('dibatalkan', false)
+        ->assertSee('ditolak', false);
+});
+
 test('vendor ajukan penagihan harian atas transaksi hari itu, kasir tukar uang', function () {
     [$kartu, $gerai, $produk] = $this->seedEkantinDasar(saldo: 50000, harga: 10000);
     ProcessPurchaseAction::run([

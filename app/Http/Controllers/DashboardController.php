@@ -94,9 +94,14 @@ class DashboardController extends Controller
                 ->whereDate('transaksi.created_at', $hariIni)->where('transaksi.transaksi_jenis', 'beli')->where('transaksi.transaksi_status', 'berhasil')->sum('transaksi_item.item_subtotal');
             $feeGeraiHariIni = $totalSubHariIni > 0 ? (int) round($feeHariIni * ($pendapatanHariIni / $totalSubHariIni)) : 0;
             // Penarikan (withdraw) mengurangi pendapatan bersih gerai hari ini.
+            // Koreksi = saldo yang dikembalikan saat penarikan dibatalkan → penarikan neto.
+            $scopeGerai = fn ($q) => $q->where(function ($w) use ($geraiIds) { $w->whereIn('transaksi_id_gerai', $geraiIds)->orWhereHas('hasItems', fn ($qq) => $qq->whereIn('item_id_gerai', $geraiIds)); });
             $penarikanHariIni = (int) Transaksi::whereDate('created_at', $hariIni)->where('transaksi_jenis', 'withdraw')->where('transaksi_status', 'berhasil')
-                ->where(function ($q) use ($geraiIds) { $q->whereIn('transaksi_id_gerai', $geraiIds)->orWhereHas('hasItems', fn ($qq) => $qq->whereIn('item_id_gerai', $geraiIds)); })->sum('transaksi_total');
-            $bersihHariIni = max($pendapatanHariIni - $feeGeraiHariIni - $penarikanHariIni, 0);
+                ->where($scopeGerai)->sum('transaksi_total');
+            $koreksiHariIni = (int) Transaksi::whereDate('created_at', $hariIni)->where('transaksi_jenis', 'koreksi')->where('transaksi_status', 'berhasil')
+                ->where($scopeGerai)->sum('transaksi_total');
+            $tarikNetoHariIni = max($penarikanHariIni - $koreksiHariIni, 0);
+            $bersihHariIni = max($pendapatanHariIni - $feeGeraiHariIni - $tarikNetoHariIni, 0);
 
             $statsGerai = [
                 'gerai_count' => $gerais->count(),
@@ -109,7 +114,7 @@ class DashboardController extends Controller
                 'pendapatan_hari_ini' => $bersihHariIni,
                 'omzet_hari_ini' => (int) $pendapatanHariIni,
                 'fee_hari_ini' => $feeGeraiHariIni,
-                'penarikan_hari_ini' => $penarikanHariIni,
+                'penarikan_hari_ini' => $tarikNetoHariIni,
             ];
             $recentTransaksi = Transaksi::with(['hasKartu.hasUser', 'hasItems.hasGerai'])->where(function ($q) use ($geraiIds) { $q->whereIn('transaksi_id_gerai', $geraiIds)->orWhereHas('hasItems', fn ($qq) => $qq->whereIn('item_id_gerai', $geraiIds)); })->latest('transaksi_id')->limit(5)->get();
 

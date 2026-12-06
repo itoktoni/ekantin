@@ -44,7 +44,7 @@ return [
                 ['route' => 'produk.getTable', 'icon' => 'fastfood', 'label' => 'Produk', 'match' => ['produk.*']],
                 ['route' => 'label.getTable', 'icon' => 'label', 'label' => 'Label Kesehatan', 'match' => ['label.*']],
                 ['route' => 'transaksi.getTable', 'icon' => 'receipt_long', 'label' => 'Transaksi', 'match' => ['transaksi.*']],
-                ['route' => 'penarikan.getTable', 'icon' => 'savings', 'label' => 'Penarikan', 'match' => ['penarikan.*']],
+                ['route' => 'penarikan.getTable', 'icon' => 'account_balance', 'label' => 'Penarikan', 'match' => ['penarikan.*']],
             ],
         ],
         [
@@ -53,7 +53,7 @@ return [
                 ['route' => 'laporan.transaksi', 'icon' => 'receipt_long', 'label' => 'Lap. Transaksi', 'match' => ['laporan.transaksi'], 'roles' => ['admin', 'super_admin', 'developer', 'vendor', 'orang_tua', 'pengguna']],
                 ['route' => 'laporan.fee', 'icon' => 'percent', 'label' => 'Lap. Fee', 'match' => ['laporan.fee'], 'roles' => ['admin', 'super_admin', 'developer', 'orang_tua', 'pengguna']],
                 ['route' => 'laporan.vendor', 'icon' => 'store', 'label' => 'Lap. Pendapatan', 'match' => ['laporan.vendor'], 'roles' => ['admin', 'super_admin', 'developer', 'vendor']],
-                ['route' => 'laporan.penarikan', 'icon' => 'savings', 'label' => 'Lap. Penarikan', 'match' => ['laporan.penarikan'], 'roles' => ['admin', 'super_admin', 'developer', 'vendor', 'kasir_sekolah']],
+                ['route' => 'laporan.penarikan', 'icon' => 'account_balance', 'label' => 'Lap. Penarikan', 'match' => ['laporan.penarikan'], 'roles' => ['admin', 'super_admin', 'developer', 'vendor', 'kasir_sekolah']],
                 ['route' => 'fee.getTable', 'icon' => 'percent', 'label' => 'Fee Produk', 'match' => ['fee.*']],
             ],
         ],

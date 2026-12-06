@@ -49,7 +49,7 @@
                         @elseif($column === 'created_at')
                             {{ formatDate($table->$column, true) }}
                         @else
-                            <x-badge :type="$column === 'penarikan_status' ? match($table->$column){'diselesaikan'=>'success','diajukan'=>'warning','default'=>'error'} : 'default'">{{ $table->$column }}</x-badge>
+                            <x-badge :type="$column === 'penarikan_status' ? match($table->$column){'diselesaikan'=>'success','diajukan'=>'warning',default=>'error'} : 'default'">{{ $table->$column }}</x-badge>
                         @endif
                     </td>
                     @endforeach

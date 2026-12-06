@@ -214,12 +214,22 @@ test("laporan transaksi vendor memakai total dan bersih pembelian minus penarika
         'transaksi_jenis' => 'withdraw', 'transaksi_status' => 'berhasil', 'transaksi_metode' => 'tunai',
         'transaksi_id_gerai' => $gerai->gerai_id, 'transaksi_total' => 5000, 'transaksi_bersih' => 5000,
     ]);
+    // Penarikan 14500 yang dibatalkan (koreksi) tidak boleh mengurangi sisa saldo.
+    Transaksi::create([
+        'transaksi_jenis' => 'withdraw', 'transaksi_status' => 'berhasil', 'transaksi_metode' => 'tunai',
+        'transaksi_id_gerai' => $gerai->gerai_id, 'transaksi_total' => 14500, 'transaksi_bersih' => 14500,
+    ]);
+    Transaksi::create([
+        'transaksi_jenis' => 'koreksi', 'transaksi_status' => 'berhasil', 'transaksi_metode' => 'tunai',
+        'transaksi_id_gerai' => $gerai->gerai_id, 'transaksi_total' => 14500, 'transaksi_bersih' => 14500,
+        'transaksi_alasan' => 'Pembatalan pengajuan penukaran',
+    ]);
     $vendor = User::where('email', 'vendor@sekolah.id')->firstOrFail();
     $vendor->markEmailAsVerified();
 
-    // vendor: Total = 20000 − 5000, Bersih = 19000 − 5000, ada kartu Penarikan, tanpa link fee
-    // vendor beli 20000 (fee 1000, bersih 19000) + tarik 5000:
-    // Total Penjualan = Rp20.000 (bruto), Sisa Saldo = 19000 − 5000 = Rp14.000
+    // vendor: Total Penjualan bruto, Sisa Saldo = bersih − penarikan neto, ada kartu Penarikan, tanpa link fee
+    // vendor beli 20000 (fee 1000, bersih 19000) + tarik 5000 + tarik 14500 yang dikoreksi 14500:
+    // Total Penjualan = Rp20.000, Sisa Saldo = 19000 − 5000 = Rp14.000 (koreksi tidak mengurangi)
     $this->actingAs($vendor)->get(route('laporan.transaksi'))
         ->assertOk()
         ->assertSee('Rp20.000', false)
@@ -229,13 +239,14 @@ test("laporan transaksi vendor memakai total dan bersih pembelian minus penarika
         ->assertSee('total keseluruhan penjualan', false)
         ->assertSee('Sisa Saldo', false)
         ->assertSee('Penarikan', false)
+        ->assertSee('Koreksi', false)
         ->assertDontSee('href="'.route('laporan.fee').'"', false);
 
-    // admin: tetap kotor (20000 + 5000) + link fee ada
+    // admin: tetap kotor (20000 + 5000 + 14500 + 14500) + link fee ada
     $admin = User::create(['name' => 'A', 'email' => 'a@x.id', 'password' => 'secret123', 'role' => 'super_admin']);
     $admin->markEmailAsVerified();
     $this->actingAs($admin)->get(route('laporan.transaksi'))
         ->assertOk()
-        ->assertSee('Rp25.000', false)
+        ->assertSee('Rp54.000', false)
         ->assertSee('href="'.route('laporan.fee').'"', false);
 });

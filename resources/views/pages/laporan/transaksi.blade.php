@@ -38,9 +38,10 @@
             $isVendorLaporan = in_array(auth()->user()?->role, ['vendor','super_admin','admin']);
             $isVendorSaja = auth()->user()?->role === 'vendor';
             // Vendor: Total Penjualan = bruto seluruh pembelian;
-            // Sisa Saldo (bersih) = bersih pembelian − penarikan.
+            // Sisa Saldo (bersih) = bersih pembelian − penarikan neto (withdraw − koreksi).
+            $tarikNeto = ($ringkas['tarik_total'] ?? 0) - ($ringkas['koreksi_total'] ?? 0);
             $totalVendor = $ringkas['beli_total'] ?? $ringkas['total'];
-            $bersihVendor = ($ringkas['beli_bersih'] ?? $ringkas['bersih']) - ($ringkas['tarik_total'] ?? 0);
+            $bersihVendor = ($ringkas['beli_bersih'] ?? $ringkas['bersih']) - $tarikNeto;
         @endphp
         <div class="grid grid-cols-2 {{ $isVendorSaja ? 'xl:grid-cols-5 lg:grid-cols-3' : 'lg:grid-cols-4' }} gap-3 mb-4">
             <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4">
@@ -56,7 +57,7 @@
             @if($isVendorSaja)
             <a href="{{ route('laporan.penarikan', request()->query()) }}" wire:navigate class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 hover:border-primary transition-colors">
                 <div class="flex items-center gap-2 mb-1"><span class="material-symbols-outlined text-warning text-lg">account_balance</span><span class="text-[11px] font-semibold uppercase text-on-surface-variant">Penarikan</span></div>
-                <div class="text-lg font-bold">{{ formatAngka($ringkas['tarik_total'] ?? 0,'Rp') }}</div>
+                <div class="text-lg font-bold">{{ formatAngka($tarikNeto,'Rp') }}</div>
                 <div class="text-xs text-on-surface-variant">{{ $ringkas['tarik_jumlah'] ?? 0 }}× penarikan • klik untuk rincian</div>
             </a>
             @endif
