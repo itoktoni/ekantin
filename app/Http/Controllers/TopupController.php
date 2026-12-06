@@ -21,14 +21,18 @@ class TopupController extends Controller
     }
 
     // Cari kartu berdasarkan barcode ATAU NIS (yang tercetak di kartu fisik bisa NIS).
+    // Pencocokan tidak sensitif huruf besar/kecil + trim spasi hasil copy-paste.
     protected function cariKartu(?string $barcode): ?Kartu
     {
         $kode = trim((string) $barcode);
         if ($kode === '') {
             return null;
         }
+        $upper = mb_strtoupper($kode);
 
-        return Kartu::where('kartu_barcode', $kode)->orWhere('kartu_nis', $kode)->first();
+        return Kartu::whereRaw('UPPER(kartu_barcode) = ?', [$upper])
+            ->orWhereRaw('UPPER(kartu_nis) = ?', [$upper])
+            ->first();
     }
 
     public function getTunai(GeneralRequest $request)

@@ -52,7 +52,18 @@ test("search kartu: kasir & vendor 200 dengan shape benar, ortu 403", function (
     $this->actingAs($vendor)->getJson(route("kartu.getSearch", ["q" => "SW-TEST"]))->assertOk()->assertJsonFragment(["barcode" => "SW-TEST-001"]);
     $ortu = User::create(["name" => "Ortu", "email" => "ortu@x.id", "password" => "secret123", "role" => "orang_tua"]);
     $ortu->markEmailAsVerified();
-    $this->actingAs($ortu)->getJson(route("kartu.getSearch", ["q" => "SW-TEST"]))->assertForbidden();
+    // ortu/pengguna boleh search tapi hanya menemukan kartu sendiri/anaknya (tidak 403, tidak bocor)
+    $resOrtu = $this->actingAs($ortu)->getJson(route("kartu.getSearch", ["q" => "SW-TEST"]));
+    $resOrtu->assertOk()->assertExactJson([]);
+    $kartu->update(['kartu_id_orangtua' => $ortu->id]);
+    $this->actingAs($ortu)->getJson(route("kartu.getSearch", ["q" => "SW-TEST"]))
+        ->assertOk()->assertJsonFragment(["barcode" => "SW-TEST-001"]);
+    $siswa = User::where('email', 'pengguna@sekolah.id')->first() ?? User::where('role', 'pengguna')->first();
+    if ($siswa) {
+        $siswa->markEmailAsVerified();
+        $this->actingAs($siswa)->getJson(route("kartu.getSearch", ["q" => "SW-TEST"]))
+            ->assertOk()->assertJsonFragment(["barcode" => "SW-TEST-001"]);
+    }
 });
 
 test("pos page: kasir 403 (hanya top up), vendor 200 gerai sendiri", function () {

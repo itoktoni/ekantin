@@ -385,9 +385,11 @@ foreach (['vendor', 'kasir_sekolah', 'orang_tua', 'pengguna'] as $peran) {
         }
     }
 }
-// Picker kartu (search di halaman POS vendor + halaman topup kasir): vendor/kasir/admin saja — orang_tua/pengguna ditolak.
+// Picker kartu (search di halaman POS vendor + halaman topup kasir): vendor/kasir/admin bebas;
+// orang_tua/pengguna BOLEH search tapi hasilnya di-scope ke kartu sendiri/anak (lihat getSearch),
+// agar NFC/tempel kartu di halaman topup tetap jalan tanpa membocorkan kartu lain.
 foreach (['orang_tua', 'pengguna'] as $peran) {
-    foreach (['search', 'table', 'save', 'create', 'update', 'delete', 'show'] as $act) {
+    foreach (['table', 'save', 'create', 'update', 'delete', 'show'] as $act) {
         $restrict[$peran]['kartu.getSearch'][] = $act;
     }
 }

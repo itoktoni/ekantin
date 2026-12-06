@@ -24,7 +24,9 @@ function initTomSelect() {
         const ts = new TomSelect(el, {
             // data-create="true" = boleh ketik bebas (mis. barcode/NIS yang tidak ada di opsi,
             // dipakai form cari kartu topup agar hasil scan/ketik selalu terkirim).
+            // createOnBlur = ketikan langsung jadi nilai saat fokus pindah (paste lalu klik Cari).
             create: el.multiple || el.hasAttribute("data-create"),
+            createOnBlur: el.hasAttribute("data-create"),
             plugins: el.multiple ? ["remove_button"] : [],
             ...(placeholderOption ? { placeholder: placeholderOption.textContent } : {}),
             allowEmptyOption: true,

@@ -6,14 +6,19 @@
     {{-- Cari kartu — scan atau pilih pengguna --}}
     <x-form :model="$model" :action="route('topup.web')" :method="'GET'">
         <x-card label="Cari Kartu — Scan atau Pilih Pengguna">
-            <x-select col="9" name="kartu_barcode" label="Pilih Pengguna / Scan Barcode" :options="['' => '-- Ketik atau Scan --'] + ($kartuOptions ?? [])" class="search" data-create="true" :default="$kartu?->kartu_barcode ?? request('kartu_barcode') ?? request('kartu')" />
+            <x-input col="9" name="kartu_barcode" label="Ketik Barcode / NIS / Scan" placeholder="Ketik barcode atau NIS, atau klik Scan" list="kartuList" :value="request('kartu_barcode', request('kartu', $kartu?->kartu_barcode ?? ''))" />
+            <div class="col-span-12 hidden"><datalist id="kartuList">
+                @foreach(($kartuOptions ?? []) as $kode => $teks)
+                <option value="{{ $kode }}">{{ $teks }}</option>
+                @endforeach
+            </datalist></div>
             <div class="col-span-3 flex items-end gap-2">
                 <button type="button" onclick="startScan('kartu_barcode')" class="inline-flex items-center gap-1 h-10 px-4 text-xs font-semibold rounded-xl border border-outline-variant bg-surface-container"><span class="material-symbols-outlined text-sm">qr_code_scanner</span> Scan</button>
                 <x-button variant="primary" class="flex-1" type="submit">Cari</x-button>
             </div>
             <div class="col-span-12">
                 <div id="reader" class="hidden mt-2 rounded-xl overflow-hidden border border-outline-variant" style="max-width:320px"></div>
-                <p class="text-xs text-on-surface-variant mt-1">Pilih dari dropdown, ketik barcode, atau klik Scan untuk pakai kamera HP.</p>
+                <p class="text-xs text-on-surface-variant mt-1">Ketik barcode/NIS, pilih dari saran, atau klik Scan untuk pakai kamera HP.</p>
             </div>
             <div class="col-span-12">
                 <label for="nfcTopupWeb" class="font-body-sm text-body-sm font-bold text-on-surface-variant flex items-center gap-1.5">

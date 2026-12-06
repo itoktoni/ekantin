@@ -129,8 +129,15 @@ class KartuController extends Controller
         $norm = strtoupper((string) preg_replace('/[^0-9a-fA-F]/', '', $q));
         $isUid = strlen($norm) >= 8 && ctype_xdigit($norm);
         $rows = Kartu::query()->with('hasUser:id,name')
-            ->where('kartu_status', 'aktif')
-            ->where(function ($w) use ($q, $norm, $isUid) {
+            ->where('kartu_status', 'aktif');
+        // orang_tua/pengguna hanya boleh menemukan kartu sendiri/anaknya
+        // (policy membolehkan search; scope di sini mencegah intip kartu lain + saldo).
+        if (auth()->user()?->role === 'pengguna') {
+            $rows->where('kartu_id_user', auth()->id());
+        } elseif (auth()->user()?->role === 'orang_tua') {
+            $rows->where('kartu_id_orangtua', auth()->id());
+        }
+        $rows = $rows->where(function ($w) use ($q, $norm, $isUid) {
                 $w->where('kartu_barcode', 'like', "%{$q}%")
                     ->orWhere('kartu_nis', 'like', "%{$q}%")
                     ->orWhereHas('hasUser', fn ($u) => $u->where('name', 'like', "%{$q}%"));

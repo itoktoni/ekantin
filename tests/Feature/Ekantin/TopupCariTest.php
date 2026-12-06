@@ -28,4 +28,9 @@ test('cari kartu topup web ketemu via barcode di luar opsi dropdown dan via NIS'
     $this->actingAs($siswa)->get(route('topup.web', ['kartu_barcode' => 'TIDAK-ADA']))
         ->assertOk()
         ->assertDontSee('Top Up via QRIS', false);
+
+    // huruf kecil + spasi hasil copy-paste tetap ketemu
+    $this->actingAs($siswa)->get(route('topup.web', ['kartu_barcode' => '  sw-other  ']))
+        ->assertOk()
+        ->assertSee('Top Up via QRIS', false);
 });
