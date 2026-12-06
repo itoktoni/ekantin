@@ -307,6 +307,18 @@ foreach (['table', 'save', 'create', 'update', 'delete', 'show'] as $act) {
     $restrict['vendor']['label.postDelete'][] = $act;
     $restrict['vendor']['label.getShow'][] = $act;
 }
+// Role user (pengguna biasa) tidak boleh buka/kelola Kartu Pengguna sama sekali
+// (menu disembunyikan di menu-items.blade.php + backend dikunci di sini).
+foreach (['table', 'save', 'create', 'update', 'delete', 'show'] as $act) {
+    $restrict['user']['kartu.getTable'][] = $act;
+    $restrict['user']['kartu.getCreate'][] = $act;
+    $restrict['user']['kartu.postCreate'][] = $act;
+    $restrict['user']['kartu.getUpdate'][] = $act;
+    $restrict['user']['kartu.postUpdate'][] = $act;
+    $restrict['user']['kartu.getDelete'][] = $act;
+    $restrict['user']['kartu.postDelete'][] = $act;
+    $restrict['user']['kartu.getShow'][] = $act;
+}
 // Produk: orang_tua/pengguna tidak boleh sama sekali — kunci rute yang belum terdaftar
 // (getTable/getCreate sudah dikunci di atas; update/delete/show lolos via ganti ID).
 // Master label ikut dikunci penuh untuk kedua peran ini.

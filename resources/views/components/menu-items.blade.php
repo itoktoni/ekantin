@@ -37,6 +37,8 @@
             // ponytail: 'roles' di config/menu.php menang — role terbatas yang tidak
             // terdaftar langsung disembunyikan (admin/editor/user tak difilter di sini).
             if (isset($item['roles']) && in_array($role, ['vendor','kasir_sekolah','orang_tua','pengguna'], true) && ! in_array($role, $item['roles'], true)) { continue; }
+            // ponytail: role user (pengguna biasa) tidak boleh buka Kartu Pengguna
+            if ($routeName === 'kartu.getTable' && $role === 'user') { continue; }
             if ($role === 'kasir_sekolah') {
                 // kasir: top up kartu + penarikan (penukaran) + pembagian harian
                 $allowedPrefixes = ['dashboard','topup.tunai','topup.web','penarikan.','pembagian.'];
