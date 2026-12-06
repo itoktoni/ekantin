@@ -164,6 +164,13 @@ class LaporanController extends Controller
             'fee_sistem' => 0,
             'bersih' => (int) $rows->sum('transaksi_bersih'),
             'jumlah' => $rows->count(),
+            // Breakdown per jenis — dipakai widget vendor:
+            // Total = pembelian − penarikan, Bersih = bersih pembelian − penarikan.
+            'beli_total' => (int) $rows->where('transaksi_jenis', 'beli')->sum('transaksi_total'),
+            'tarik_total' => (int) $rows->where('transaksi_jenis', 'withdraw')->sum('transaksi_total'),
+            'beli_bersih' => (int) $rows->where('transaksi_jenis', 'beli')->sum('transaksi_bersih'),
+            'beli_jumlah' => $rows->where('transaksi_jenis', 'beli')->count(),
+            'tarik_jumlah' => $rows->where('transaksi_jenis', 'withdraw')->count(),
             'fee_per' => $per,
             'fee_hit' => $hit,
             'fee_nama' => $nama,

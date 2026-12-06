@@ -42,4 +42,7 @@ test('dashboard vendor menampilkan kolom jenis dan status dengan warna berbeda',
     expect($beliClass)->toContain('bg-green-100')
         ->and($withdrawClass)->toContain('bg-amber-100')
         ->and($beliClass)->not->toBe($withdrawClass);
+
+    // pendapatan hari ini = bersih pembelian − penarikan: 5680 − 20000 → Rp0 (max 0)
+    expect($html)->toContain('Tarik Rp20.000');
 });

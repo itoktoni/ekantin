@@ -204,3 +204,33 @@ test("vendor ditolak di laporan fee tapi boleh laporan lain", function () {
     $this->get(route('laporan.vendor'))->assertOk();
     $this->get(route('laporan.penarikan'))->assertOk();
 });
+
+test("laporan transaksi vendor memakai total dan bersih pembelian minus penarikan", function () {
+    [$kartu, $gerai] = $this->seedEkantinDasar(); // fee sistem 5%
+    $beli = buatTransaksiBerfee($kartu->kartu_id, 20000, ['sistem' => 1000], 19000, 30000);
+    $beli->update(['transaksi_id_gerai' => $gerai->gerai_id]); // masuk scope gerai vendor
+    Transaksi::create([
+        'transaksi_jenis' => 'withdraw', 'transaksi_status' => 'berhasil', 'transaksi_metode' => 'tunai',
+        'transaksi_id_gerai' => $gerai->gerai_id, 'transaksi_total' => 5000, 'transaksi_bersih' => 5000,
+    ]);
+    $vendor = User::where('email', 'vendor@sekolah.id')->firstOrFail();
+    $vendor->markEmailAsVerified();
+
+    // vendor: Total = 20000 − 5000, Bersih = 19000 − 5000, ada kartu Penarikan, tanpa link fee
+    $this->actingAs($vendor)->get(route('laporan.transaksi'))
+        ->assertOk()
+        ->assertSee('Rp15.000', false)
+        ->assertSee('Rp14.000', false)
+        ->assertSee('Rp5.000', false)
+        ->assertSee('pembelian − penarikan', false)
+        ->assertSee('Penarikan', false)
+        ->assertDontSee('href="'.route('laporan.fee').'"', false);
+
+    // admin: tetap kotor (20000 + 5000) + link fee ada
+    $admin = User::create(['name' => 'A', 'email' => 'a@x.id', 'password' => 'secret123', 'role' => 'super_admin']);
+    $admin->markEmailAsVerified();
+    $this->actingAs($admin)->get(route('laporan.transaksi'))
+        ->assertOk()
+        ->assertSee('Rp25.000', false)
+        ->assertSee('href="'.route('laporan.fee').'"', false);
+});
