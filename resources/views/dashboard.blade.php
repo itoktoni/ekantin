@@ -29,7 +29,9 @@
                         <div class="flex justify-between"><span>+ Koreksi</span><span>{{ formatAngka($audit['koreksi'],'Rp') }}</span></div>
                         <div class="flex justify-between"><span>− Refund</span><span>{{ formatAngka($audit['refund_tarik'],'Rp') }}</span></div>
                         <div class="flex justify-between font-bold text-on-surface border-t border-outline-variant pt-0.5"><span>= Hitung ulang</span><span>{{ formatAngka($audit['hitung'],'Rp') }}</span></div>
-                        @if($audit['selisih'] !== 0)
+                        @if($audit['beli_bersih'] == 0 && $audit['tarik'] == 0 && $audit['koreksi'] == 0 && $audit['refund_tarik'] == 0)
+                        <p class="font-sans text-on-surface-variant">Belum ada transaksi untuk gerai ini — saldo di atas adalah saldo awal yang diinput langsung ke database (bukan dari pembelian).</p>
+                        @elseif($audit['selisih'] !== 0)
                         <p class="text-error font-sans font-semibold">Selisih {{ formatAngka($audit['selisih'],'Rp') }} vs tercatat — kemungkinan edit manual saldo/riwayat lama.</p>
                         @else
                         <p class="text-success font-sans">Cocok dengan saldo tercatat.</p>
