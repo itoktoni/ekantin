@@ -15,7 +15,8 @@ test('beli sukses potong saldo + fee snapshot, idempotency ganda satu struk', fu
     $r1 = ProcessPurchaseAction::run($input);
     $r2 = ProcessPurchaseAction::run($input);
     expect($r1['status'])->toBeTrue()
-        ->and($kartu->fresh()->kartu_saldo)->toBe(50000 - 20000 - 1000)
+        // fee include di harga: pembeli bayar tepat 20000, gerai terima 20000-1000
+        ->and($kartu->fresh()->kartu_saldo)->toBe(50000 - 20000)
         ->and($gerai->fresh()->gerai_saldo)->toBe(20000 - 1000)
         ->and($r1['data']->transaksi_fee_total)->toBe(1000)
         ->and($r1['data']->hasFees()->pluck('tfee_nominal', 'tfee_code')->all())->toBe(['sistem' => 1000])
@@ -42,9 +43,9 @@ test('keranjang campur dua gerai bayar sekali dan saldo terbagi', function () {
         ['produk_id' => $produkA->produk_id, 'qty' => 1],
         ['produk_id' => $produkB->produk_id, 'qty' => 2],
     ], 'idempotency' => 'POS-MIX-1']);
-    // total 20000, fee 5% = 1000 proporsional -> tiap gerai 10000-500=9500; pengguna 79000
+    // total 20000, fee 5% = 1000 proporsional -> tiap gerai 10000-500=9500; pengguna 80000 (fee include)
     expect($r['status'])->toBeTrue()
-        ->and($kartu->fresh()->kartu_saldo)->toBe(100000 - 20000 - 1000)
+        ->and($kartu->fresh()->kartu_saldo)->toBe(100000 - 20000)
         ->and($geraiA->fresh()->gerai_saldo)->toBe(9500)
         ->and($geraiB->fresh()->gerai_saldo)->toBe(9500)
         ->and($r['data']->hasItems()->whereNotNull('item_id_gerai')->count())->toBe(2);

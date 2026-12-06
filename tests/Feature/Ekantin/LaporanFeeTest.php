@@ -55,10 +55,10 @@ test("hub laporan tampil dan tiap laporan terpisah bisa dibuka admin", function 
     $this->get(route('laporan.fee'))->assertOk()
         ->assertSee('Rincian per Fee')->assertSee('Kebersihan')->assertSee('Rp1.200')
         ->assertSee('1%'); // persen dari master fee
-    $gerai->update(['gerai_bank' => 'BCA', 'gerai_no_rekening' => '1234567890', 'gerai_nama_rekening' => 'Budi', 'gerai_saldo' => 50000]);
+    $gerai->update(['gerai_bank' => 'BCA', 'gerai_no_rekening' => '1234567890', 'gerai_nama_rekening' => 'Budi']);
     $this->get(route('laporan.vendor'))->assertOk()->assertSee($gerai->gerai_nama)->assertSee('Omzet')
         ->assertSee('BCA')->assertSee('1234567890')->assertSee('Budi')
-        ->assertSee('Sisa Saldo', false)->assertSee('Rp50.000', false);
+        ->assertDontSee('Sisa Saldo', false)->assertDontSee('Diajukan', false);
     $this->get(route('laporan.penarikan'))->assertOk()->assertSee('diajukan')->assertSee('Rp15.000');
     foreach (['transaksi', 'fee', 'vendor', 'penarikan'] as $rep) {
         $this->get(route('laporan.ekspor', ['report' => $rep, 'format' => 'csv']))->assertOk();
@@ -218,12 +218,15 @@ test("laporan transaksi vendor memakai total dan bersih pembelian minus penarika
     $vendor->markEmailAsVerified();
 
     // vendor: Total = 20000 − 5000, Bersih = 19000 − 5000, ada kartu Penarikan, tanpa link fee
+    // vendor beli 20000 (fee 1000, bersih 19000) + tarik 5000:
+    // Total Penjualan = Rp20.000 (bruto), Sisa Saldo = 19000 − 5000 = Rp14.000
     $this->actingAs($vendor)->get(route('laporan.transaksi'))
         ->assertOk()
-        ->assertSee('Rp15.000', false)
+        ->assertSee('Rp20.000', false)
         ->assertSee('Rp14.000', false)
         ->assertSee('Rp5.000', false)
         ->assertSee('Total Penjualan', false)
+        ->assertSee('total keseluruhan penjualan', false)
         ->assertSee('Sisa Saldo', false)
         ->assertSee('Penarikan', false)
         ->assertDontSee('href="'.route('laporan.fee').'"', false);

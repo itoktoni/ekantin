@@ -10,10 +10,6 @@
             <th class="num">Omzet</th>
             <th class="num">Fee</th>
             <th class="num">Bersih</th>
-            <th class="num">Sisa Saldo</th>
-            <th class="num">Trx</th>
-            <th class="num">Diajukan</th>
-            <th class="num">Selesai</th>
         </tr>
         @foreach($rekap as $r)
         <tr>
@@ -25,10 +21,6 @@
             <td class="num">{{ formatAngka($r['omzet'], 'Rp') }}</td>
             <td class="num">{{ formatAngka($r['fee'], 'Rp') }}</td>
             <td class="num">{{ formatAngka($r['bersih'], 'Rp') }}</td>
-            <td class="num">{{ formatAngka($r['sisa_saldo'], 'Rp') }}</td>
-            <td class="num">{{ $r['trx'] }}&times;</td>
-            <td class="num">{{ $r['diajukan'] ? formatAngka($r['diajukan'], 'Rp') : '-' }}</td>
-            <td class="num">{{ $r['selesai'] ? formatAngka($r['selesai'], 'Rp') : '-' }}</td>
         </tr>
         @endforeach
         <tr class="total">
@@ -36,10 +28,6 @@
             <td class="num">{{ formatAngka($tot['omzet'], 'Rp') }}</td>
             <td class="num">{{ formatAngka($tot['fee'], 'Rp') }}</td>
             <td class="num">{{ formatAngka($tot['bersih'], 'Rp') }}</td>
-            <td class="num">{{ formatAngka($tot['sisa_saldo'], 'Rp') }}</td>
-            <td class="num">{{ $tot['trx'] }}&times;</td>
-            <td class="num">{{ formatAngka($tot['diajukan'], 'Rp') }}</td>
-            <td class="num">{{ formatAngka($tot['selesai'], 'Rp') }}</td>
         </tr>
     </table>
     </div>

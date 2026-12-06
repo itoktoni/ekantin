@@ -74,8 +74,10 @@ class ProcessPurchaseAction
                 $rincianFee = Fee::rincian($total);
                 $feeTotal = (int) array_sum($rincianFee);
                 if (! $isWalkin) {
-                    if ((int) $kartu->kartu_saldo < $total + $feeTotal) {
-                        return $this->payload(TOAST_FAILED, 'Saldo tidak mencukupi. Kurang Rp'.number_format($total + $feeTotal - (int) $kartu->kartu_saldo, 0, ',', '.'));
+                    // Fee SUDAH TERMASUK di harga produk (include): pembeli hanya bayar $total,
+                    // fee dipotong dari bagian gerai (bersih = total - fee).
+                    if ((int) $kartu->kartu_saldo < $total) {
+                        return $this->payload(TOAST_FAILED, 'Saldo tidak mencukupi. Kurang Rp'.number_format($total - (int) $kartu->kartu_saldo, 0, ',', '.'));
                     }
                     if (! empty($kartu->kartu_limit_harian)) {
                         $pakai = (int) Transaksi::where('transaksi_id_kartu', $kartu->kartu_id)
@@ -90,7 +92,7 @@ class ProcessPurchaseAction
                 }
                 $bersihTotal = max($total - $feeTotal, 0);
                 $bersihPerGerai = SplitDana::bagi($subPerGerai, min($feeTotal, $total));
-                $saldoAkhir = $isWalkin ? null : (int) $kartu->kartu_saldo - $total - $feeTotal;
+                $saldoAkhir = $isWalkin ? null : (int) $kartu->kartu_saldo - $total;
                 $trx = Transaksi::create([
                     'transaksi_jenis' => 'beli',
                     'transaksi_status' => 'berhasil',

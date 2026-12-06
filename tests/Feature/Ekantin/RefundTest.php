@@ -23,8 +23,9 @@ test("admin bisa batalkan transaksi beli dan saldo kembali", function () {
         ->post(route('transaksi.postRefund', ['id' => $trx->transaksi_id]), ['transaksi_alasan' => 'salah input'])
         ->assertRedirect();
     $refund = Transaksi::where('transaksi_id_reversal_of', $trx->transaksi_id)->firstOrFail();
+    // refund mengembalikan tepat yang dibayar (fee sudah termasuk harga)
     expect($refund->transaksi_jenis)->toBe('refund')
-        ->and($kartu->fresh()->kartu_saldo)->toBe($saldoHabis + (int) $trx->transaksi_total + $trx->feeTotal())
+        ->and($kartu->fresh()->kartu_saldo)->toBe($saldoHabis + (int) $trx->transaksi_total)
         ->and($refund->transaksi_alasan)->toBe('salah input');
 
     // Refund kedua ditolak (flash error, tidak redirect sukses bikin baris baru).

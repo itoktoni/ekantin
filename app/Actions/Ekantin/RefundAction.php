@@ -29,7 +29,8 @@ class RefundAction
                     return $this->payload(TOAST_FAILED, 'Transaksi ini sudah pernah di-refund.');
                 }
                 $kartu = $asal->hasKartu()->lockForUpdate()->firstOrFail();
-                $kembali = (int) $asal->transaksi_total + $asal->feeTotal();
+                // Fee sudah termasuk di harga: kembalikan tepat sebesar yang dibayar pembeli.
+                $kembali = (int) $asal->transaksi_total;
                 $saldoAkhir = (int) $kartu->kartu_saldo + $kembali;
                 $refund = Transaksi::create([
                     'transaksi_jenis' => 'refund',

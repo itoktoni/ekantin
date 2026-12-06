@@ -39,7 +39,7 @@ test("fee nominal flat per transaksi dan snapshot persen nol", function () {
         ->and($rows->where('tfee_code', 'parkir')->first()->tfee_persen)->toBe(0.0)
         ->and($rows->where('tfee_code', 'parkir')->first()->tfee_tipe)->toBe('nominal')
         ->and($rows->where('tfee_code', 'sistem')->first()->tfee_tipe)->toBe('persen')
-        ->and($kartu->fresh()->kartu_saldo)->toBe(50000 - 10000 - 1000);
+        ->and($kartu->fresh()->kartu_saldo)->toBe(50000 - 10000);
 });
 
 test("validasi fee menolak persen di atas 100 dan code duplikat", function () {

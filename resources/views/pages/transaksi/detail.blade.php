@@ -8,7 +8,8 @@
         'gagal', 'dibatalkan' => 'error',
         default => 'default',
     };
-    $totalDipotong = (int) $model->transaksi_total + (int) $feeTotal;
+    $totalDipotong = (int) $model->transaksi_total;
+    // Fee SUDAH TERMASUK di harga produk: pembeli membayar tepat total belanja,
     // Fee (dan turunannya: bersih, total dipotong) hanya untuk admin/kasir/vendor — orang tua & anak disembunyikan.
     $bolehLihatFee = bolehLihatFee();
     $geraiUtama = $model->hasItems->map(fn ($i) => $i->hasGerai?->gerai_nama)->filter()->unique()->implode(', ')
@@ -37,7 +38,7 @@
             <div class="col-span-12 flex flex-wrap items-center gap-2 text-sm">
                 <x-badge type="warning">Sudah dibatalkan</x-badge>
                 @if($bolehLihatFee)
-                <span class="text-on-surface-variant">Dana {{ $uang((int) $model->transaksi_total + (int) $feeTotal) }} kembali ke kartu.</span>
+                <span class="text-on-surface-variant">Dana {{ $uang((int) $model->transaksi_total) }} kembali ke kartu.</span>
                 @else
                 <span class="text-on-surface-variant">Dana telah kembali ke saldo kartu.</span>
                 @endif
@@ -48,7 +49,7 @@
         @can('refund', $model)
         <x-card label="Batalkan Transaksi" icon="undo">
             <div class="col-span-12 text-sm text-on-surface-variant">
-                Dana <strong class="text-on-surface">{{ $uang((int) $model->transaksi_total + (int) $feeTotal) }}</strong> (belanja + fee) kembali ke saldo kartu, pembagian bersih ditarik dari gerai. Satu transaksi hanya bisa dibatalkan sekali.
+                Dana <strong class="text-on-surface">{{ $uang((int) $model->transaksi_total) }}</strong> (sesuai yang dibayar, fee sudah termasuk harga) kembali ke saldo kartu, pembagian bersih ditarik dari gerai. Satu transaksi hanya bisa dibatalkan sekali.
             </div>
             <div class="col-span-12" id="refund">
                 <form action="{{ route('transaksi.postRefund', ['id' => $model->transaksi_id]) }}" method="POST" class="grid grid-cols-12 gap-3">
@@ -228,7 +229,7 @@
             <div class="col-span-12 lg:col-span-6 space-y-2 rounded-xl bg-surface-container px-4 py-4">
                 <div class="flex items-center justify-between text-sm">
                     <span class="text-on-surface-variant">Fee ditanggung oleh</span>
-                    <span class="font-semibold text-on-surface">Saldo kartu pengguna</span>
+                    <span class="font-semibold text-on-surface">Gerai (dipotong dari penerimaan)</span>
                 </div>
                 <div class="flex items-center justify-between text-sm">
                     <span class="text-on-surface-variant">Total dipotong dari saldo kartu</span>
@@ -243,7 +244,7 @@
                     <span class="font-data-mono font-bold text-on-surface">{{ $uang($model->transaksi_bersih) }}</span>
                 </div>
                 <p class="text-xs text-on-surface-variant pt-1 border-t border-outline-variant/60">
-                    Pengguna membayar total belanja ditambah fee penuh; penerimaan gerai dipotong fee sesuai proporsi belanjanya.
+                    Fee sudah termasuk dalam harga produk — pengguna membayar tepat total belanja; penerimaan gerai dipotong fee sesuai proporsi belanjanya.
                 </p>
             </div>
             @elseif ($model->transaksi_jenis === 'refund')
@@ -253,7 +254,7 @@
                     <span class="font-data-mono font-semibold text-on-surface">{{ $uang($model->transaksi_total) }}</span>
                 </div>
                 <div class="flex items-center justify-between text-sm">
-                    <span class="text-on-surface-variant">Nominal termasuk fee pembelian asal</span>
+                    <span class="text-on-surface-variant">Nominal termasuk fee (sudah di harga)</span>
                     <span class="text-on-surface">Ya</span>
                 </div>
                 <div class="flex items-center justify-between text-sm">
@@ -274,7 +275,7 @@
                 </div>
                 @endif
                 <p class="text-xs text-on-surface-variant pt-1 border-t border-outline-variant/60">
-                    Refund mengembalikan total belanja beserta seluruh komponen fee ke saldo kartu, dan menarik kembali pembagian bersih dari gerai terkait.
+                    Refund mengembalikan tepat sebesar yang dibayar (fee sudah termasuk harga), dan menarik kembali pembagian bersih dari gerai terkait.
                 </p>
             </div>
             @elseif (in_array($model->transaksi_jenis, ['topup_web', 'topup_tunai']))

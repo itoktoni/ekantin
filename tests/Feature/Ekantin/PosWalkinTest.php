@@ -37,7 +37,7 @@ test("alur kartu tidak berubah (default metode kartu)", function () {
     $r = ProcessPurchaseAction::run(["kartu_barcode" => $kartu->kartu_barcode, "items" => [["produk_id" => $produk->produk_id, "qty" => 1]]]);
     expect($r["status"])->toBeTrue()
         ->and($r["data"]->transaksi_metode)->toBe("kartu")
-        ->and($kartu->fresh()->kartu_saldo)->toBe(50000 - 10000 - 500);
+        ->and($kartu->fresh()->kartu_saldo)->toBe(50000 - 10000);
 });
 
 test("search kartu: kasir & vendor 200 dengan shape benar, ortu 403", function () {

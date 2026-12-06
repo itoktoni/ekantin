@@ -37,8 +37,9 @@
         @php
             $isVendorLaporan = in_array(auth()->user()?->role, ['vendor','super_admin','admin']);
             $isVendorSaja = auth()->user()?->role === 'vendor';
-            // Vendor: Total = pembelian − penarikan, Bersih = bersih pembelian − penarikan.
-            $totalVendor = ($ringkas['beli_total'] ?? $ringkas['total']) - ($ringkas['tarik_total'] ?? 0);
+            // Vendor: Total Penjualan = bruto seluruh pembelian;
+            // Sisa Saldo (bersih) = bersih pembelian − penarikan.
+            $totalVendor = $ringkas['beli_total'] ?? $ringkas['total'];
             $bersihVendor = ($ringkas['beli_bersih'] ?? $ringkas['bersih']) - ($ringkas['tarik_total'] ?? 0);
         @endphp
         <div class="grid grid-cols-2 {{ $isVendorSaja ? 'xl:grid-cols-5 lg:grid-cols-3' : 'lg:grid-cols-4' }} gap-3 mb-4">

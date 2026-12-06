@@ -227,7 +227,7 @@
             <span class="inline-flex items-center gap-1 rounded-full bg-surface-container px-2.5 py-1 text-[11px] font-semibold text-on-surface">Fee {{ $f->nama_fee }} ({{ rtrim(rtrim(number_format((float)$f->value_fee,2,',','.'),'0'),',') }}%)</span>
             @endforeach
         </div>
-        <p class="mt-1.5 text-[11px] text-on-surface-variant">Nominal dihitung saat bayar: subtotal × persen, dibulatkan per jenis. Total fee + subtotal = potong saldo.</p>
+        <p class="mt-1.5 text-[11px] text-on-surface-variant">Fee sudah termasuk di harga produk — pembeli membayar tepat subtotal, fee dipotong dari bagian gerai.</p>
     </div>
     @endif
 
@@ -246,7 +246,7 @@
                     <span id="cartKantin" class="font-bold text-on-surface">0</span> kantin
                 </p>
                 <p id="cartTotal" class="mt-1 font-data-mono text-lg font-bold leading-none text-on-surface">Rp0</p>
-                <p id="cartFee" class="mt-0.5 text-[11px] font-mono text-on-surface-variant">Fee Rp0 • Potong Rp0</p>
+                <p id="cartFee" class="mt-0.5 text-[11px] font-mono text-on-surface-variant">Termasuk fee Rp0</p>
             </div>
             <button type="submit" form="posForm" id="bayarBtn" disabled
                 class="inline-flex h-12 shrink-0 items-center gap-2 rounded-xl bg-primary px-6 text-sm font-bold text-on-primary hover:bg-primary-container disabled:opacity-40">
@@ -309,7 +309,7 @@
             cartTotal.textContent = fmt(total);
             let feeTotal = 0;
             Object.values(feePersen).forEach((p) => { feeTotal += Math.round(total * parseFloat(p) / 100); });
-            if (cartFee) cartFee.textContent = 'Fee ' + fmt(feeTotal) + ' • Potong ' + fmt(total + feeTotal);
+            if (cartFee) cartFee.textContent = 'Termasuk fee ' + fmt(feeTotal);
             bayarBtn.disabled = jumlah === 0;
         }
 
@@ -497,7 +497,7 @@
             });
             let fee = 0;
             Object.values(feePersen).forEach((p) => { fee += Math.round(total * parseFloat(p) / 100); });
-            return { total, fee, count, potong: total + fee };
+            return { total, fee, count, potong: total };
         }
 
         // Watchdog fokus: kursor blink selalu kembali ke input scan (kecuali kasir lagi ketik di field lain).
@@ -609,7 +609,7 @@
             }
             if (pas.saldo < potong) {
                 const kurang = potong - pas.saldo;
-                setStatus('err', 'Saldo kurang ' + rupiah(kurang) + '. Saldo ' + rupiah(pas.saldo) + ', butuh ' + rupiah(potong) + ' (belanja ' + rupiah(total) + ' + fee ' + rupiah(fee) + ').');
+                setStatus('err', 'Saldo kurang ' + rupiah(kurang) + '. Saldo ' + rupiah(pas.saldo) + ', butuh ' + rupiah(potong) + ' (sudah termasuk fee ' + rupiah(fee) + ').');
                 beep(false); nfcBusy = false; kartuInput.focus(); kartuInput.select();
                 return;
             }

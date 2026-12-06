@@ -30,13 +30,13 @@ test('halaman detail transaksi menampilkan rincian item, fee, dan pembagian gera
         ->assertSee('Gerai Tes')
         ->assertSee('Fee Sistem')
         ->assertSee('(5%)')
-        ->assertSee('Saldo kartu pengguna')
+        ->assertSee('Gerai (dipotong dari penerimaan)')
         ->assertSee('Pembagian Dana ke Gerai')
         ->assertSee('Rp1.000')
         ->assertSee('Rp20.000')
-        ->assertSee('Rp21.000')
+        ->assertDontSee('Rp21.000')
         ->assertSee('Rp19.000')
-        ->assertSee('Rp29.000');
+        ->assertSee('Rp30.000');
 });
 
 test('detail top up web yang masih menunggu tidak menampilkan saldo akhir', function () {

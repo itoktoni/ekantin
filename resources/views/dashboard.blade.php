@@ -16,12 +16,12 @@
                 <div class="text-xs text-on-surface-variant">{{ $statsGerai['gerai_count'] }} gerai • {{ $statsGerai['produk_total'] }} produk</div>
             </div>
             <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4">
-                <div class="flex items-center gap-2 mb-1"><span class="material-symbols-outlined text-success text-lg">account_balance_wallet</span><span class="text-[11px] font-semibold uppercase text-on-surface-variant">Saldo Gerai</span></div>
+                <div class="flex items-center gap-2 mb-1"><span class="material-symbols-outlined text-success text-lg">account_balance_wallet</span><span class="text-[11px] font-semibold uppercase text-on-surface-variant">Total Pendapatan</span></div>
                 <div class="text-lg font-bold text-success">{{ formatAngka($statsGerai['saldo_total'],'Rp') }}</div>
                 <div class="text-xs text-on-surface-variant">{{ $statsGerai['produk_tersedia'] }} produk tersedia</div>
             </div>
             <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4">
-                <div class="flex items-center gap-2 mb-1"><span class="material-symbols-outlined text-primary text-lg">today</span><span class="text-[11px] font-semibold uppercase text-on-surface-variant">Pendapatan Hari Ini</span></div>
+                <div class="flex items-center gap-2 mb-1"><span class="material-symbols-outlined text-primary text-lg">today</span><span class="text-[11px] font-semibold uppercase text-on-surface-variant">Sisa Saldo</span></div>
                 <div class="text-lg font-bold text-primary">{{ formatAngka($statsGerai['pendapatan_hari_ini'],'Rp') }}</div>
                 <div class="text-xs text-on-surface-variant">Omzet {{ formatAngka($statsGerai['omzet_hari_ini'],'Rp') }} • Fee {{ formatAngka($statsGerai['fee_hari_ini'],'Rp') }} • Tarik {{ formatAngka($statsGerai['penarikan_hari_ini'],'Rp') }}</div>
             </div>

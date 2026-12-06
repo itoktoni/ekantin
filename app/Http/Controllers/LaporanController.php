@@ -506,12 +506,12 @@ class LaporanController extends Controller
 
         return response()->streamDownload(function () use ($rekap) {
             $out = fopen('php://output', 'w');
-            fputcsv($out, ['gerai', 'vendor', 'bank', 'no_rekening', 'atas_nama', 'omzet', 'fee', 'bersih', 'sisa_saldo', 'transaksi', 'penarikan_diajukan', 'penarikan_selesai']);
+            fputcsv($out, ['gerai', 'vendor', 'bank', 'no_rekening', 'atas_nama', 'omzet', 'fee', 'bersih']);
             foreach ($rekap as $r) {
                 fputcsv($out, [
                     $r['gerai']->gerai_nama, $r['gerai']->hasVendor?->name ?? '-',
                     $r['gerai']->gerai_bank ?? '', $r['gerai']->gerai_no_rekening ?? '', $r['gerai']->gerai_nama_rekening ?? '',
-                    $r['omzet'], $r['fee'], $r['bersih'], $r['sisa_saldo'], $r['trx'], $r['diajukan'], $r['selesai'],
+                    $r['omzet'], $r['fee'], $r['bersih'],
                 ]);
             }
             fclose($out);
